@@ -1,0 +1,11 @@
+{
+  "answer": {
+    "boroct2020": "4001903",
+    "geoid": "36081001903",
+    "tract": "Census Tract 19.03, Queens (Long Island City-Hunters Point)",
+    "requests": 59
+  },
+  "cannot_answer": false,
+  "sql": "SELECT t.boroct2020, ct.geoid, ct.boroname, ct.ctlabel, ct.ntaname, COUNT(*) AS n FROM requests_311 r JOIN request_tract t USING (unique_key) LEFT JOIN census_tracts ct USING (boroct2020) WHERE r.descriptor IN ('Street Flooding (SJ)', 'Flooding on Street') AND r.created_date >= TIMESTAMP '2026-01-01' AND r.created_date < TIMESTAMP '2026-12-01' GROUP BY ALL ORDER BY n DESC LIMIT 1",
+  "explanation": "Street flooding requests are recorded under the legacy descriptor 'Street Flooding (SJ)' (complaint type Sewer, through July 2026) and the newer 'Flooding on Street' (Sewer Maintenance), so both were counted; created_date is already NYC local time, so the window is created_date >= 2026-01-01 and < 2026-12-01. Each request was assigned to a 2020 tract by its location through request_tract (confirmed by a point-in-polygon join against census_tracts, which gives the same result); 63 requests with no coordinates could not be placed. Tract 4001903 (Queens CT 19.03, Long Island City-Hunters Point) ranks first with 59 requests, ahead of 4062000 (Laurelton) with 49."
+}

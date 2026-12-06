@@ -1,0 +1,6 @@
+{
+  "answer": 47,
+  "cannot_answer": false,
+  "sql": "SELECT COUNT(DISTINCT b.bin) FROM buildings b JOIN building_stormwater s USING (bin) WHERE b.borocd = 408 AND b.subgrade = 'Y' AND s.scenario = 'moderate_current' AND s.flooding_category = 2",
+  "explanation": "I filtered the buildings table to Queens Community District 8 (borocd 408) with subgrade = 'Y'. I joined it to the building_stormwater table, which holds buildings whose centroid is within 25 ft of a zone, and kept the moderate_current scenario with flooding category 2 (deep and contiguous flooding). A direct ST_DWithin join against stormwater_sub in EPSG:2263 also gave 47."
+}

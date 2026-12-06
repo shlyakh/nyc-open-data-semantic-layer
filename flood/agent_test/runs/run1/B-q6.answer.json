@@ -1,0 +1,6 @@
+{
+  "answer": {"boroct2020": "4001903", "geoid": "36081001903", "tract_label": "19.03", "borough": "Queens", "requests": 59},
+  "cannot_answer": false,
+  "sql": "LOAD spatial; WITH r AS (SELECT unique_key, latitude, longitude FROM requests_311 WHERE descriptor IN ('Street Flooding (SJ)','Flooding on Street') AND created_date >= TIMESTAMP '2026-01-01' AND created_date < TIMESTAMP '2026-12-01') SELECT t.boroct2020, t.geoid, t.ctlabel, t.boroname, count(DISTINCT r.unique_key) AS n FROM r JOIN census_tracts t ON ST_Contains(t.geom, ST_Point(r.longitude, r.latitude)) GROUP BY ALL ORDER BY n DESC LIMIT 1",
+  "explanation": "I counted street flooding requests under both codings ('Street Flooding (SJ)' under Sewer and 'Flooding on Street' under Sewer Maintenance) created from 2026-01-01 up to but not including 2026-12-01, using created_date, which is already New York local time. I placed each request's longitude/latitude point in a 2020 census tract polygon with ST_Contains, since the database has no request-to-tract table. Queens tract 19.03 (boroct2020 4001903, GEOID 36081001903) had the most, with 59 requests, ahead of Queens tract 620 with 49."
+}

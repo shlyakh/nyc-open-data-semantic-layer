@@ -1,0 +1,6 @@
+{
+  "answer": 9,
+  "cannot_answer": false,
+  "sql": "WITH deep AS (SELECT sensor_id FROM floodnet_events GROUP BY sensor_id HAVING MAX(max_depth_inches) >= 12) SELECT COUNT(DISTINCT ct.geoid) FROM floodnet_sensors s JOIN deep d USING (sensor_id) JOIN census_tracts ct ON ct.boroct2020 = s.census_tract JOIN fvi f ON f.geoid = ct.geoid WHERE f.fshri = '5'",
+  "explanation": "I found the 72 FloodNet sensors whose largest recorded event depth was at least 12 inches. I linked each sensor's census tract code to the census tract table and then to the FVI table by GEOID, and counted the distinct tracts with FSHRI = 5. A point-in-polygon check on the sensor coordinates also gave 9 tracts."
+}

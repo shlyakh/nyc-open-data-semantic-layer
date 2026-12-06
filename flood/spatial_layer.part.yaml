@@ -1,0 +1,209 @@
+# The spatial layer's part of the Ossie model: bridge datasets and their relationships.
+# Not a model on its own; flood/build_models.py merges it into flood/model_spatial.ossie.yaml.
+
+description_suffix: >2-
+   The spatial layer (spatial_layer database) adds bridge tables that carry the spatial joins as keys.
+ai_context_suffix: >-
+  (8) Spatial layer: the bridge tables building_stormwater, footprint_stormwater, sensor_stormwater
+  and request_tract already hold the spatial joins described in (5). Join through them instead of
+  joining geometries again; stormwater_sub holds the zones already cut into small pieces.
+datasets:
+- name: stormwater_sub
+  source: spatial_layer.main.stormwater_sub
+  description: >-
+    stormwater_zones cut into small pieces (at most 255 vertices) so point-in-polygon joins are fast.
+    Same scenarios and categories; many rows per zone.
+  ai_context:
+    instructions: >-
+      Use only for new spatial joins. A point on a cut line touches two pieces: take DISTINCT keys.
+      For buildings and sensors the bridges already hold the result.
+  fields:
+  - name: scenario
+    expression:
+      sql: scenario
+    datatype: String
+    description: Scenario code.
+  - name: flooding_category
+    expression:
+      sql: flooding_category
+    datatype: Integer
+    description: Flooding category.
+  - name: geom
+    expression:
+      sql: geom
+    datatype: Opaque
+    description: Piece of a zone, EPSG:2263.
+- name: building_stormwater
+  source: spatial_layer.main.building_stormwater
+  description: >-
+    Bridge: buildings whose BES centroid is within 25 ft of a stormwater zone. One row per building,
+    scenario and category.
+  primary_key:
+  - bin
+  - scenario
+  - flooding_category
+  ai_context:
+    instructions: >-
+      Filter on scenario and flooding_category; count distinct bin. The 25 ft distance is used because
+      the flood maps leave building footprints out of their polygons. footprint_stormwater gives the
+      same relation by footprint.
+  fields:
+  - name: bin
+    expression:
+      sql: bin
+    datatype: String
+    description: Building Identification Number.
+  - name: scenario
+    expression:
+      sql: scenario
+    datatype: String
+    description: Scenario code.
+  - name: flooding_category
+    expression:
+      sql: flooding_category
+    datatype: Integer
+    description: Flooding category.
+- name: footprint_stormwater
+  source: spatial_layer.main.footprint_stormwater
+  description: >-
+    Bridge: buildings whose footprint polygon touches a stormwater zone. One row per BIN, scenario
+    and category.
+  primary_key:
+  - bin
+  - scenario
+  - flooding_category
+  fields:
+  - name: bin
+    expression:
+      sql: bin
+    datatype: String
+    description: Building Identification Number.
+  - name: scenario
+    expression:
+      sql: scenario
+    datatype: String
+    description: Scenario code.
+  - name: flooding_category
+    expression:
+      sql: flooding_category
+    datatype: Integer
+    description: Flooding category.
+- name: sensor_stormwater
+  source: spatial_layer.main.sensor_stormwater
+  description: >-
+    Bridge: FloodNet sensors inside a stormwater zone, by spatial join. One row per sensor, scenario
+    and category.
+  primary_key:
+  - sensor_id
+  - scenario
+  - flooding_category
+  fields:
+  - name: sensor_id
+    expression:
+      sql: sensor_id
+    datatype: String
+    description: Sensor identifier.
+  - name: scenario
+    expression:
+      sql: scenario
+    datatype: String
+    description: Scenario code.
+  - name: flooding_category
+    expression:
+      sql: flooding_category
+    datatype: Integer
+    description: Flooding category.
+- name: request_tract
+  source: spatial_layer.main.request_tract
+  description: >-
+    Bridge: 311 requests to the 2020 census tract containing the request's point. Requests without
+    coordinates have no row.
+  primary_key:
+  - unique_key
+  - boroct2020
+  ai_context:
+    instructions: >-
+      A point exactly on a tract boundary has a row for each tract; count distinct unique_key when
+      counting requests.
+  fields:
+  - name: unique_key
+    expression:
+      sql: unique_key
+    datatype: String
+    description: 311 request identifier.
+  - name: boroct2020
+    expression:
+      sql: boroct2020
+    datatype: String
+    description: 2020 census tract, 7-character code.
+relationships:
+- name: building_stormwater_building
+  from: building_stormwater
+  to: buildings
+  from_columns:
+  - bin
+  to_columns:
+  - bin
+  cardinality: ManyToOne
+- name: building_stormwater_zone
+  from: building_stormwater
+  to: stormwater_zones
+  from_columns:
+  - scenario
+  - flooding_category
+  to_columns:
+  - scenario
+  - flooding_category
+  cardinality: ManyToOne
+- name: footprint_stormwater_building
+  from: footprint_stormwater
+  to: buildings
+  from_columns:
+  - bin
+  to_columns:
+  - bin
+  cardinality: ManyToOne
+- name: footprint_stormwater_zone
+  from: footprint_stormwater
+  to: stormwater_zones
+  from_columns:
+  - scenario
+  - flooding_category
+  to_columns:
+  - scenario
+  - flooding_category
+  cardinality: ManyToOne
+- name: sensor_stormwater_sensor
+  from: sensor_stormwater
+  to: floodnet_sensors
+  from_columns:
+  - sensor_id
+  to_columns:
+  - sensor_id
+  cardinality: ManyToOne
+- name: sensor_stormwater_zone
+  from: sensor_stormwater
+  to: stormwater_zones
+  from_columns:
+  - scenario
+  - flooding_category
+  to_columns:
+  - scenario
+  - flooding_category
+  cardinality: ManyToOne
+- name: request_tract_request
+  from: request_tract
+  to: requests_311
+  from_columns:
+  - unique_key
+  to_columns:
+  - unique_key
+  cardinality: ManyToOne
+- name: request_tract_tract
+  from: request_tract
+  to: census_tracts
+  from_columns:
+  - boroct2020
+  to_columns:
+  - boroct2020
+  cardinality: ManyToOne

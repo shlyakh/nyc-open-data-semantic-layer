@@ -1,0 +1,6 @@
+{
+  "answer": {"boroct2020": "4001903", "geoid": "36081001903", "tract": "Census Tract 19.03, Queens", "requests": 59},
+  "cannot_answer": false,
+  "sql": "LOAD spatial; WITH r AS (SELECT unique_key, latitude, longitude FROM requests_311 WHERE descriptor IN ('Street Flooding (SJ)','Flooding on Street') AND created_date >= TIMESTAMP '2026-01-01' AND created_date < TIMESTAMP '2026-12-01' AND latitude IS NOT NULL) SELECT t.boroct2020, t.geoid, t.boroname, t.ctlabel, count(*) AS n FROM r JOIN census_tracts t ON ST_Contains(t.geom::GEOMETRY, ST_Point(r.longitude, r.latitude)) GROUP BY ALL ORDER BY n DESC LIMIT 1",
+  "explanation": "Street flooding requests were taken from both 311 descriptor schemes ('Street Flooding (SJ)' under Sewer, and 'Flooding on Street' under Sewer Maintenance), with created_date (stored as naive New York local time) from 2026-01-01 up to but not including 2026-12-01. Each request's latitude/longitude point was spatially joined to the 2020 census tract polygons, and the counts were grouped by tract. Queens tract 19.03 (BoroCT 4001903, GEOID 36081001903) had the most with 59, followed by Queens tract 620 with 49; 63 of the 4,872 requests had no coordinates and could not be placed in a tract."
+}

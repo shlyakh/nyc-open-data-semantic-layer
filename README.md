@@ -8,7 +8,7 @@ Flooding is the first domain. The method is meant to carry over to others.
 
 ## Status
 
-Planning. Nothing is built yet. Start with:
+Building. Stages 0 to 4 and 3b are done and their checks pass. The semantic layer (Ossie model) and the spatial layer (bridge tables) are kept separate. Stage 5 references await review in `flood/reference/references.yaml`. Start with:
 
 - [docs/requirements.md](docs/requirements.md): what the first prototype must produce
 - [docs/implementation-plan.md](docs/implementation-plan.md): the build stages and the check for each

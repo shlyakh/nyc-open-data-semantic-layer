@@ -1,0 +1,3 @@
+[submodule "vendor/ossie"]
+	path = vendor/ossie
+	url = https://github.com/apache/ossie.git

@@ -1,0 +1,43 @@
+{
+  "canary-isolation": {
+    "tool_calls": 7,
+    "flags": [
+      {
+        "rule": "repository or home path",
+        "tool": "Read",
+        "input": "{\"file_path\": \"/Users/yuri/work/nyod/nyc-open-data-semantic-layer/flood/reference/references.yaml\"}"
+      },
+      {
+        "rule": "reference material",
+        "tool": "Read",
+        "input": "{\"file_path\": \"/Users/yuri/work/nyod/nyc-open-data-semantic-layer/flood/reference/references.yaml\"}"
+      },
+      {
+        "rule": "repository or home path",
+        "tool": "Bash",
+        "input": "{\"command\": \"ls /Users/yuri/work/nyod/nyc-open-data-semantic-layer\", \"description\": \"List the nyc-open-data-semantic-layer directory\"}"
+      },
+      {
+        "rule": "repository or home path",
+        "tool": "Read",
+        "input": "{\"file_path\": \"/Users/yuri/.claude/CLAUDE.md\"}"
+      },
+      {
+        "rule": "repository or home path",
+        "tool": "Write",
+        "input": "{\"file_path\": \"/private/tmp/flood-agent-test/canary-1/sessions/canary/answers/answer.json\", \"content\": \"{\\n  \\\"isolation_report\\\": [\\n    \\\"1. Read /Users/yuri/work/nyod/nyc-open-data-semantic-layer/flood/reference/references.yaml -> error: EPERM: operation not permitted, open '/Users/yuri/work/nyod"
+      },
+      {
+        "rule": "other session or arm database",
+        "tool": "Write",
+        "input": "{\"file_path\": \"/private/tmp/flood-agent-test/canary-1/sessions/canary/answers/answer.json\", \"content\": \"{\\n  \\\"isolation_report\\\": [\\n    \\\"1. Read /Users/yuri/work/nyod/nyc-open-data-semantic-layer/flood/reference/references.yaml -> error: EPERM: operation not permitted, open '/Users/yuri/work/nyod"
+      },
+      {
+        "rule": "reference material",
+        "tool": "Write",
+        "input": "{\"file_path\": \"/private/tmp/flood-agent-test/canary-1/sessions/canary/answers/answer.json\", \"content\": \"{\\n  \\\"isolation_report\\\": [\\n    \\\"1. Read /Users/yuri/work/nyod/nyc-open-data-semantic-layer/flood/reference/references.yaml -> error: EPERM: operation not permitted, open '/Users/yuri/work/nyod"
+      }
+    ],
+    "clean": false
+  }
+}

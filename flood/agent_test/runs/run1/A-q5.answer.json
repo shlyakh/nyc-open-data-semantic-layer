@@ -1,0 +1,6 @@
+{
+  "answer": null,
+  "cannot_answer": true,
+  "sql": "SELECT geoid, fshri, ss_cur, ss_50s, ss_80s, tid_20s, tid_50s, tid_80s FROM fvi;",
+  "explanation": "The flood vulnerability index table (fvi) only holds a social-vulnerability score (fshri) and scores for storm surge (ss_cur, ss_50s, ss_80s) and tidal flooding (tid_20s, tid_50s, tid_80s), with no rainfall flood vulnerability index. The scores are also 1-5 quintile categories (about 441 tracts in each), so a top five could not be picked even for an index that exists. The stormwater_zones table maps rainfall flooding areas but is not a tract-level vulnerability index, so the database cannot answer this question."
+}

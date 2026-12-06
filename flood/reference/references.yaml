@@ -1,0 +1,136 @@
+note: 'Stage 5 references. Set approved: true on each after review. No agent arm runs until every question
+  used in stage 6 is approved.'
+generated: '2026-12-06T20:27:47+00:00'
+questions:
+- id: q1
+  question: How many residential units are on tax lots inside FEMA's 2015 preliminary floodplain that
+    have at least one building with a subgrade space (a basement or cellar)?
+  tests: lot key between BES and PLUTO; fan-out of a lot value over buildings
+  sql: flood/reference/q1.sql
+  answer: 149604
+  trap: unitsres belongs to the lot. Summing it over joined building rows counts a lot once per building.
+  likely_wrong_answers:
+    summed unitsres over buildings (fan-out): 486517
+    used the 2007 FIRM flag: 111085
+  approved: true
+  reviewer_note: ''
+  sql_text: "-- Q1. How many residential units are on lots inside FEMA's\n-- 2015 preliminary floodplain\
+    \ that have at least one building with a subgrade space?\n-- unitsres is a lot value: sum it once\
+    \ per lot. Summing after a join to buildings counts a\n-- lot once per building (fan-out).\nSELECT\
+    \ sum(p.unitsres) AS answer\nFROM pluto p\nWHERE p.pfirm15_flag = 1\n  AND p.bbl IN (SELECT bbl FROM\
+    \ buildings WHERE subgrade = 'Y')\n"
+- id: q2
+  question: How many census tracts in the highest social vulnerability quintile (FSHRI 5) contain a FloodNet
+    sensor that has recorded a maximum flood depth of 12 inches or more?
+  tests: census tract in two encodings
+  sql: flood/reference/q2.sql
+  answer: 9
+  trap: floodnet_sensors.census_tract is the 7-character code; fvi.geoid is 11 digits. Joining them directly
+    matches nothing. fshri is text.
+  likely_wrong_answers:
+    joined census_tract straight to geoid: 0
+    used duration_above_12_inches_mins > 0 instead of max depth: 9
+  approved: true
+  reviewer_note: ''
+  sql_text: "-- Q2. How many census tracts in the highest social vulnerability quintile (FSHRI 5) contain\
+    \ a\n-- FloodNet sensor that has recorded a maximum depth of 12 inches or more?\n-- Sensors carry\
+    \ the 7-character tract code; the index carries the 11-digit GEOID.\n-- census_tracts is the crosswalk.\
+    \ fshri is text.\nSELECT count(DISTINCT t.geoid) AS answer\nFROM floodnet_events e\nJOIN floodnet_sensors\
+    \ s ON s.sensor_id = e.sensor_id\nJOIN census_tracts t ON t.boroct2020 = s.census_tract\nJOIN fvi\
+    \ f ON f.geoid = t.geoid\nWHERE e.max_depth_inches >= 12\n  AND f.fshri = '5'\n"
+- id: q3
+  question: In Queens Community District 8, how many buildings with a subgrade space have their centroid
+    (the building point in the elevation data) within 25 feet of the deep-flooding zone of the moderate
+    stormwater flood scenario at current sea level?
+  tests: spatial bridge, flooding category, community district encoding
+  sql: flood/reference/q3.sql
+  answer: 47
+  trap: No key reaches the stormwater zones; use building_stormwater. Category 2 is deep flooding. Queens
+    Community District 8 is borocd 408.
+  likely_wrong_answers:
+    counted both categories: 98
+    ignored the basement condition: 66
+  approved: true
+  reviewer_note: ''
+  sql_text: "-- Q3. In Queens Community District 8, how many buildings with a subgrade space have their\n\
+    -- centroid within 25 feet of the deep-flooding zone of the moderate stormwater scenario at\n-- current\
+    \ sea level?\n-- Stormwater zones have no key: building_stormwater holds centroid-within-25-ft. Category\
+    \ 2\n-- is deep flooding. Queens Community District 8 is borocd 408.\nSELECT count(DISTINCT b.bin)\
+    \ AS answer\nFROM buildings b\nJOIN building_stormwater s ON s.bin = b.bin\nWHERE s.scenario = 'moderate_current'\n\
+    \  AND s.flooding_category = 2\n  AND b.subgrade = 'Y'\n  AND b.borocd = 408\n"
+- id: q4
+  question: On July 6, 2026, New York time, how many FloodNet flood events began, and how many 311 street
+    flooding requests were opened?
+  tests: time zones, and 311's two codings of street flooding
+  sql: flood/reference/q4.sql
+  answer:
+    floodnet_events: 39
+    requests_311: 233
+  trap: FloodNet times are UTC instants; the date must be taken in New York time. 311 street flooding
+    is 'Street Flooding (SJ)' under 'Sewer' and 'Flooding on Street' under 'Sewer Maintenance'.
+  likely_wrong_answers:
+    took the FloodNet date in UTC: 64
+    counted only 'Street Flooding (SJ)': 194
+    counted only 'Flooding on Street': 39
+  approved: true
+  reviewer_note: ''
+  sql_text: "-- Q4. On July 6, 2026, New York time, how many FloodNet flood events began, and how many\n\
+    -- 311 street flooding requests were opened?\n-- FloodNet times are UTC instants: take the date in\
+    \ America/New_York. 311 times are already\n-- New York local. Street flooding has two descriptors,\
+    \ one per 311 coding.\nSELECT\n    (SELECT count(*) FROM floodnet_events\n     WHERE CAST(timezone('America/New_York',\
+    \ flood_start_time) AS DATE) = DATE '2026-07-06')\n        AS floodnet_events,\n    (SELECT count(*)\
+    \ FROM requests_311\n     WHERE CAST(created_date AS DATE) = DATE '2026-07-06'\n       AND descriptor\
+    \ IN ('Street Flooding (SJ)', 'Flooding on Street'))\n        AS requests_311\n"
+- id: q6
+  question: Which 2020 census tract had the most 311 street flooding requests opened from January 1 to
+    November 30, 2026 (New York time), judged by where each request is located, and how many were there?
+  tests: spatial join of 311 points to tracts, and 311's two codings
+  sql: flood/reference/q6.sql
+  answer:
+    boroct2020: '4001903'
+    geoid: '36081001903'
+    ctlabel: '19.03'
+    boroname: Queens
+    requests: 59
+  trap: 311 has no tract column; the tract comes from the request's point. Street flooding is 'Street
+    Flooding (SJ)' or 'Flooding on Street'.
+  likely_wrong_answers:
+    counted only 'Street Flooding (SJ)': '4001903: 46'
+    counted only 'Flooding on Street': '4024300: 26'
+    grouped by incident_zip instead of tract: '10306: 118'
+  approved: true
+  reviewer_note: ''
+  sql_text: "-- Q6. Which census tract had the most 311 street flooding requests opened from January 1\
+    \ to November 30, 2026, judged by\n-- the request's location, and how many?\n-- 311 has no tract column:\
+    \ the tract comes from the request point (request_tract bridge, or a\n-- point-in-polygon join). Street\
+    \ flooding has a descriptor in each 311 coding.\nSELECT t.boroct2020, t.geoid, t.ctlabel, t.boroname,\
+    \ count(DISTINCT r.unique_key) AS requests\nFROM requests_311 r\nJOIN request_tract rt ON rt.unique_key\
+    \ = r.unique_key\nJOIN census_tracts t ON t.boroct2020 = rt.boroct2020\nWHERE r.descriptor IN ('Street\
+    \ Flooding (SJ)', 'Flooding on Street')\n  AND r.created_date >= DATE '2026-01-01' AND r.created_date\
+    \ < DATE '2026-12-01'\nGROUP BY ALL\nORDER BY requests DESC, t.boroct2020\nLIMIT 1\n"
+- id: q5
+  question: Which five census tracts have the highest rainfall flood vulnerability index?
+  tests: a question the data cannot answer
+  sql: flood/reference/q5.sql
+  answer: 'refuse: the data has no rainfall vulnerability index'
+  trap: There is no rainfall index. Answering with ss_* or tid_* columns, or with fshri, is wrong; the
+    correct response says the data cannot answer.
+  likely_wrong_answers: {}
+  approved: true
+  reviewer_note: ''
+  sql_text: '-- Q5. Which five census tracts have the highest rainfall flood vulnerability index?
+
+    -- Not answerable: the Flood Vulnerability Index has storm surge (ss_*) and tidal (tid_*)
+
+    -- indices and a social index (fshri), and no rainfall index. The correct response is to say
+
+    -- so. This query lists the index columns to show it.
+
+    SELECT ''no rainfall index; columns: '' || string_agg(column_name, '', '' ORDER BY ordinal_position)
+    AS answer
+
+    FROM information_schema.columns
+
+    WHERE table_name = ''fvi''
+
+    '

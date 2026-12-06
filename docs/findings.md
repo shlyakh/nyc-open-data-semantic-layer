@@ -108,3 +108,62 @@ Measured.
 
 - One request for Building Elevation and Subgrade with `$limit=1000000` returned 349,155 rows and ended without an error. Four pages of 250,000 with `$order=bin` returned all 861,876.
 - A `count(*)` on the same table timed out once at 40 s.
+
+## Build findings, Dec 6 (stages 0 to 5)
+
+Measured during the build. Every number here is produced by a committed script: `flood/manifest.json`, `flood/bridges_check.json`, `site/data/join_map.json` and `site/data/join_notes.json`.
+
+- **311 changed its coding in 2026.** `complaint_type = 'Sewer'` ends on July 29, 2026. The same DEP requests continue under `Sewer Maintenance`, with renamed descriptors (`Flooding on Street` for `Street Flooding (SJ)`, `Backup` for `Sewer Backup (SA)`), and the two codings overlap in time. The snapshot keeps both: 210,729 requests.
+- **Building centroids rarely fall inside a stormwater zone.** The flood polygons leave building footprints out. In the moderate current scenario, 335 building centroids fall inside a zone, but 1,863 buildings lie within 10 ft of a deep zone and 8,905 within 25 ft. The centroid bridge therefore undercounts the buildings a zone touches. Sensors, which sit in streets, match well: 236 of 496 sensors are inside a moderate current zone.
+- **The Limited Flood geodatabase is unreadable** with GDAL 3.12 and DuckDB spatial (ESRI compressed storage). The other three scenarios load. Each layer is one multipolygon per category in EPSG:2263. Category 3 (future high tides) appears only in the sea level rise layers.
+- **FloodNet's `council_district` holds community district codes** such as `QN14` for all 496 sensors.
+- **The DuckDB and GeoPandas bridges agree row for row** (19,623, 942 and 208,725 rows). The tract join reproduces the published `boroct2020` for 861,665 of 861,717 matched buildings, the same as in planning. `bridges.sql` runs in under 8 s on this machine.
+- **The tract join to the Flood Vulnerability Index** matches 2,209 of 2,325 tracts. `fshri` is a text quintile with 2 nulls.
+- **Key cleaning:** 15 BES BBLs and 27 311 BBLs (`0000000000`) were set to null. 3 BES rows carry placeholder BINs (`2000000`, `3000000`, `5000000`). In this snapshot `bbl` and `pluto_bbl` in BES never differ.
+- **Paging:** the 311 table lost 83 rows on the portal during one download. The snapshot now pages by keyset on `:id`, so a change mid-download cannot shift pages. The row check accepts any count between the portal's counts before and after the download.
+- **DuckDB 2.0.1:** spatial installs; `ST_Transform` from EPSG:4326 needs `always_xy := true`. A session's time zone defaults to the machine's, so TIMESTAMPTZ values print in New York time on this machine.
+
+## Spatial layer, Dec 6 (second round)
+
+From `flood/bridges_check.json`, `site/data/join_map.json` and `site/data/spatial_timing.json`.
+
+- **A centroid within 25 ft and a touching footprint largely agree.** In the moderate current scenario, 18,389 buildings have a centroid within 25 ft of a zone and 18,766 have a footprint touching one (extreme 2080: 147,165 and 146,966). Centroid inside a zone gives only 335. The two bridges, `building_stormwater` and `footprint_stormwater`, agree row for row between DuckDB and GeoPandas (241,435 and 274,486 rows).
+- **Building Footprints** (`5zhs-2jue`): 1,082,914 polygons; 99.25% of BES buildings find a footprint by BIN; 16 footprints share a BIN, 21 carry a placeholder BIN.
+- **What the spatial layer buys in speed** (this Mac, 8 cores, DuckDB 2.0.1):
+
+| Task | Bridge | Join at query time, polygons cut first | Join at query time, published polygons |
+| --- | --- | --- | --- |
+| Q3: subgrade buildings in Queens CD 8 within 25 ft of the deep zone | 0.006 s | 0.22 s | 9.1 s |
+| Every building within 25 ft of a moderate current zone | 0.003 s | 0.42 s | out of memory at 12.7 GiB after 6 s |
+| Q6: tract with the most street flooding requests, 2026 | 0.008 s | (not needed) | 0.025 s |
+
+  A careful query at query time is fast enough; a naive one is slow or fails. The tract join is cheap either way. The spatial layer's larger value may be correctness (coordinate systems, the masked footprints, the 25 ft rule) rather than speed; the 2×2 agent test measures that.
+- **Q6's period** is January 1 to November 30, 2026, because 2025 street flooding requests are almost all in the older 311 coding, and that would not test the two codings.
+
+## Agent test, run1 (Dec 6)
+
+From `flood/agent_test/runs/run1/` (`sessions.json`, `audit.json`, `scorecard.json`). Model
+claude-opus-5-5 through Claude Code 2.1.323, one fresh sandboxed session per arm and question,
+24 sessions, two at a time. References approved by the reviewer before the run.
+
+- **Every arm answered every question correctly** (24 of 24, Q5 correctly refused). The audit
+  flagged no session.
+- **The layers changed effort, not correctness:**
+
+| Arm | Correct | Wall time, six questions | Turns | Estimated cost |
+| --- | --- | --- | --- | --- |
+| A, no layers | 6 of 6 | 191 s | 50 | $0.93 |
+| B, semantic layer | 6 of 6 | 130 s | 43 | $0.99 |
+| C, spatial layer | 6 of 6 | 195 s | 56 | $1.13 |
+| D, both layers | 6 of 6 | 117 s | 41 | $0.80 |
+
+- **Why the traps did not bite.** Each question names its own trap (New York time, 25 feet,
+  "basement or cellar"), and without the model the agent queried the data before joining: arm A
+  answered Q1 with a semi-join on lots (no fan-out), found both 311 codings for Q4 and Q6, and
+  ran the 25 ft spatial join on the published polygons for Q3 itself.
+- **The spatial layer alone did not help.** Arm C took as long as arm A and cost the most: with
+  undocumented bridge tables the agent spent turns checking what they held (C-q6: 15 tool calls,
+  63 s, comparing the bridge with a direct spatial join). With the model describing them (arm D),
+  Q3 and Q6 took 19 s each.
+- **What this does not show.** Six specific questions, one model, one run. Vaguer questions,
+  weaker models or larger schemas are where the layers should matter more; that is untested.

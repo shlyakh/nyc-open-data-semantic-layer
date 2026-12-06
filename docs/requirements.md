@@ -8,9 +8,9 @@ Produce one public page that shows, for NYC flood datasets:
 
 1. which joins between the datasets make sense, how each is made, and how often it works (the join map);
 2. the same joins written as an Apache Ossie semantic model that anyone can reuse or correct;
-3. a five-question illustration of whether that model changes an AI agent's answers.
+3. a six-question illustration of whether the semantic layer (the model) and the spatial layer (precomputed spatial joins) change an AI agent's answers, each on its own and together.
 
-The join map must be worth publishing by itself. The agent test is an illustration, not evidence: five questions cannot support a general claim, and the page must say so.
+The join map must be worth publishing by itself. The agent test is an illustration, not evidence: six questions cannot support a general claim, and the page must say so.
 
 ## Audience
 
@@ -26,8 +26,8 @@ The join map must be worth publishing by itself. The agent test is an illustrati
 | D2 | Three bridge tables built by spatial join | DuckDB and GeoPandas give identical row sets |
 | D3 | Join map: one row per join with its match rate | Every number is produced by a committed query |
 | D4 | Ossie semantic model for the tables | Passes the Ossie validator at the pinned commit |
-| D5 | Five questions with reference SQL and answers | Yuri has reviewed each reference answer |
-| D6 | Two-arm agent run with a scorecard | Both arms ran in fresh sessions with no access to the references |
+| D5 | Six questions with reference SQL and answers | Yuri has reviewed each reference answer |
+| D6 | Four-arm (2×2) agent run with a scorecard, plus a timing table for the spatial layer | Every arm ran in fresh sessions with no access to the references |
 | D7 | One static page with D3, D4 and D6 | Opens from a public URL with no server |
 
 ## Sources
@@ -40,16 +40,18 @@ All from data.cityofnewyork.us. Dataset IDs were checked on Dec 6, 2026.
 | PLUTO | `64uk-42ks` | 858,312 | Version 26v3; take selected columns only |
 | FloodNet flood events | `aq7i-eu5q` | 3,714 | Updated often; record the snapshot date |
 | FloodNet sensor metadata | `kb2e-tjy3` | 491 | |
-| Flood Vulnerability Index | `mrjc-v9pm` | one per tract | Storm surge and tidal indices only |
+| Flood Vulnerability Index | `mrjc-v9pm` | 2,209 | Storm surge and tidal indices only; 116 fewer rows than tracts |
 | 2020 census tracts | `63ge-mke6` | 2,325 | Holds both tract encodings |
-| 311 service requests, 2020 to present | `erm2-nwe9` | about 190,000 after filter | Filter: `complaint_type = 'Sewer'` |
-| Stormwater flood maps | `9i7c-xyvv` | to be measured | A zipped file, not an API table |
+| 311 service requests, 2020 to present | `erm2-nwe9` | about 210,000 after filter | Filter: `complaint_type IN ('Sewer', 'Sewer Maintenance')`. 'Sewer' ends on July 29, 2026; the same requests continue as 'Sewer Maintenance' with renamed descriptors |
+| Building Footprints | `5zhs-2jue` | about 1.08 million | Polygons; for the footprint bridge |
+| Stormwater flood maps | `9i7c-xyvv` | 3 layers of 2 or 3 features | A zipped file, not an API table; the Limited Flood layer is unreadable |
 
 ## Bridge tables
 
 | Bridge | From | To | Why no key works |
 | --- | --- | --- | --- |
-| `building_stormwater` | building point | stormwater zone, per scenario | Flood polygons carry only a category |
+| `building_stormwater` | building centroid, within 25 ft | stormwater zone, per scenario | Flood polygons carry only a category, and leave footprints out |
+| `footprint_stormwater` | building footprint, touching | stormwater zone, per scenario | Same |
 | `sensor_stormwater` | sensor point | stormwater zone, per scenario | Same |
 | `request_tract` | 311 request point | 2020 census tract | 311 has no tract column |
 
@@ -61,7 +63,7 @@ All from data.cityofnewyork.us. Dataset IDs were checked on Dec 6, 2026.
 - **R4. Types fixed at load.** BBL and BIN are stored as text of fixed width (10 and 7 digits) in every table, whatever the source type.
 - **R5. Scenario is a column.** The stormwater scenario, which the source encodes in the layer name, becomes a column.
 - **R6. Model validity.** The Ossie model validates against the schema at the pinned commit, and every relationship in it is backed by a row in the join map.
-- **R7. Honest agent test.** Arms differ in one thing only: whether the Ossie model is in context. Same model, same questions, same database file, fresh session per arm. Neither arm can read the reference answers or the other arm's output.
+- **R7. Honest agent test.** Neighbouring arms differ in one thing only: whether the Ossie model is in context, or whether the spatial layer is in the database. Same model, same questions, same database file, fresh session per arm. Neither arm can read the reference answers or the other arm's output.
 - **R8. One question the data cannot answer.** The correct response is to say so. Scoring has three outcomes: correct, wrong, refused.
 - **R9. Static output.** The page is plain HTML with no server and no build step required to view it.
 
@@ -69,8 +71,8 @@ All from data.cityofnewyork.us. Dataset IDs were checked on Dec 6, 2026.
 
 - NVIDIA Auto Ontology and the generated-model arm (the proposal's arm C).
 - A Socrata MCP baseline (the proposal's arm A). The prototype's baseline is direct database access.
-- More than five questions, more than one model, or repeated runs.
-- Building Footprints, catch basins, green infrastructure, Sandy inundation zone, and any non-flood domain.
+- More than six questions, more than one model, or repeated runs.
+- Catch basins, green infrastructure, Sandy inundation zone, and any non-flood domain.
 - Any flood risk or damage estimate. This project is about joining data correctly, not about risk.
 
 ## Constraints
@@ -84,5 +86,5 @@ All from data.cityofnewyork.us. Dataset IDs were checked on Dec 6, 2026.
 
 1. Does the 311 filter `complaint_type = 'Sewer'` cover enough, or should basement and water-leak complaints from other agencies be added?
 2. Which PLUTO columns to keep. Proposed: `bbl`, `borocode`, `cd`, `bct2020`, `bldgclass`, `landuse`, `numbldgs`, `unitsres`, `yearbuilt`, `bsmtcode`, `firm07_flag`, `pfirm15_flag`, `latitude`, `longitude`.
-3. Which Claude model runs the agent test, and whether to name it on the page.
+3. Decided: Claude Opus 5.5, named on the page.
 4. Where the page is served: GitHub Pages from this repository is assumed.

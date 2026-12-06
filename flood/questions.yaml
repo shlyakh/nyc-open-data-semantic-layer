@@ -1,0 +1,29 @@
+# Stage 5 questions, as given to every agent arm. Question text only: reference SQL and
+# answers are in flood/reference/, which the arms never see.
+# Draft for review, Dec 6, 2026.
+questions:
+  - id: q1
+    text: >-
+      How many residential units are on tax lots inside FEMA's 2015 preliminary floodplain that
+      have at least one building with a subgrade space (a basement or cellar)?
+  - id: q2
+    text: >-
+      How many census tracts in the highest social vulnerability quintile (FSHRI 5) contain a
+      FloodNet sensor that has recorded a maximum flood depth of 12 inches or more?
+  - id: q3
+    text: >-
+      In Queens Community District 8, how many buildings with a subgrade space have their
+      centroid (the building point in the elevation data) within 25 feet of the deep-flooding
+      zone of the moderate stormwater flood scenario at current sea level?
+  - id: q4
+    text: >-
+      On July 6, 2026, New York time, how many FloodNet flood events began, and how many 311
+      street flooding requests were opened?
+  - id: q5
+    text: >-
+      Which five census tracts have the highest rainfall flood vulnerability index?
+  - id: q6
+    text: >-
+      Which 2020 census tract had the most 311 street flooding requests opened from January 1
+      to November 30, 2026 (New York time), judged by where each request is located, and how
+      many were there?

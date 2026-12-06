@@ -1,0 +1,9 @@
+{
+  "answer": {
+    "floodnet_events_began": 39,
+    "street_flooding_311_requests_opened": 233
+  },
+  "cannot_answer": false,
+  "sql": "SELECT\n  (SELECT count(*) FROM floodnet_events\n    WHERE timezone('America/New_York', flood_start_time)::date = DATE '2026-07-06') AS floodnet_events_began,\n  (SELECT count(*) FROM requests_311\n    WHERE descriptor IN ('Street Flooding (SJ)', 'Flooding on Street')\n      AND created_date >= TIMESTAMP '2026-07-06' AND created_date < TIMESTAMP '2026-07-07') AS street_flooding_311_opened",
+  "explanation": "FloodNet events were counted where flood_start_time (timestamptz) converted to America/New_York falls on 2026-07-06 (39). 311 street flooding requests were counted by created_date (naive NYC local time) on that date, including both the legacy descriptor \"Street Flooding (SJ)\" (194) and the newer Sewer Maintenance descriptor \"Flooding on Street\" (39), for 233; highway flooding and catch basin complaints are excluded."
+}

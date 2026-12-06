@@ -1,0 +1,6 @@
+{
+  "answer": 47,
+  "cannot_answer": false,
+  "sql": "SELECT count(*) FROM buildings b, stormwater_zones z\nWHERE z.scenario='moderate_current' AND z.flooding_category=2\n  AND b.borocd=408 AND b.subgrade='Y'\n  AND ST_DWithin(ST_Transform(ST_Point(b.longitude,b.latitude),'EPSG:4326','EPSG:2263',true), z.geom, 25)",
+  "explanation": "Filtered buildings to Queens Community District 8 (borocd 408) with subgrade = Y, projected each building lat/lon point from WGS84 to EPSG:2263 (feet), and counted those within 25 feet of the moderate_current stormwater zone with flooding_category 2 (deep and contiguous flooding). 47 buildings qualify (24 of them lie inside the zone itself)."
+}

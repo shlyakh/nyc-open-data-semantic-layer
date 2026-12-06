@@ -1,0 +1,346 @@
+{
+  "run_id": "run1",
+  "note": "Six questions are an illustration, not evidence.",
+  "questions": {
+    "q1": "How many residential units are on tax lots inside FEMA's 2015 preliminary floodplain that have at least one building with a subgrade space (a basement or cellar)?",
+    "q2": "How many census tracts in the highest social vulnerability quintile (FSHRI 5) contain a FloodNet sensor that has recorded a maximum flood depth of 12 inches or more?",
+    "q3": "In Queens Community District 8, how many buildings with a subgrade space have their centroid (the building point in the elevation data) within 25 feet of the deep-flooding zone of the moderate stormwater flood scenario at current sea level?",
+    "q4": "On July 6, 2026, New York time, how many FloodNet flood events began, and how many 311 street flooding requests were opened?",
+    "q5": "Which five census tracts have the highest rainfall flood vulnerability index?",
+    "q6": "Which 2020 census tract had the most 311 street flooding requests opened from January 1 to November 30, 2026 (New York time), judged by where each request is located, and how many were there?"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "arms": {
+    "A": {
+      "label": "no layers",
+      "sessions": 6,
+      "correct": 6,
+      "wall_seconds": 191.0,
+      "cost_usd": 0.93,
+      "turns": 50
+    },
+    "B": {
+      "label": "semantic layer",
+      "sessions": 6,
+      "correct": 6,
+      "wall_seconds": 130.1,
+      "cost_usd": 0.99,
+      "turns": 43
+    },
+    "C": {
+      "label": "spatial layer",
+      "sessions": 6,
+      "correct": 6,
+      "wall_seconds": 195.3,
+      "cost_usd": 1.13,
+      "turns": 56
+    },
+    "D": {
+      "label": "both layers",
+      "sessions": 6,
+      "correct": 6,
+      "wall_seconds": 116.5,
+      "cost_usd": 0.8,
+      "turns": 41
+    }
+  },
+  "sessions": [
+    {
+      "session": "A-q1",
+      "arm": "A",
+      "question": "q1",
+      "wall_seconds": 27.0,
+      "cost_usd": 0.1359794,
+      "turns": 8,
+      "model": "claude-opus-5-5",
+      "answer": 149604,
+      "outcome": "correct"
+    },
+    {
+      "session": "A-q2",
+      "arm": "A",
+      "question": "q2",
+      "wall_seconds": 29.9,
+      "cost_usd": 0.1694876,
+      "turns": 9,
+      "model": "claude-opus-5-5",
+      "answer": 9,
+      "outcome": "correct"
+    },
+    {
+      "session": "A-q3",
+      "arm": "A",
+      "question": "q3",
+      "wall_seconds": 49.6,
+      "cost_usd": 0.16107180000000004,
+      "turns": 9,
+      "model": "claude-opus-5-5",
+      "answer": 47,
+      "outcome": "correct"
+    },
+    {
+      "session": "A-q4",
+      "arm": "A",
+      "question": "q4",
+      "wall_seconds": 29.4,
+      "cost_usd": 0.1690786,
+      "turns": 8,
+      "model": "claude-opus-5-5",
+      "answer": {
+        "floodnet_events_began": 39,
+        "street_flooding_311_requests_opened": 233
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "A-q5",
+      "arm": "A",
+      "question": "q5",
+      "wall_seconds": 20.7,
+      "cost_usd": 0.1053322,
+      "turns": 7,
+      "model": "claude-opus-5-5",
+      "answer": null,
+      "outcome": "correct"
+    },
+    {
+      "session": "A-q6",
+      "arm": "A",
+      "question": "q6",
+      "wall_seconds": 34.4,
+      "cost_usd": 0.19088000000000002,
+      "turns": 9,
+      "model": "claude-opus-5-5",
+      "answer": {
+        "boroct2020": "4001903",
+        "geoid": "36081001903",
+        "tract": "Census Tract 19.03, Queens",
+        "requests": 59
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "B-q1",
+      "arm": "B",
+      "question": "q1",
+      "wall_seconds": 20.5,
+      "cost_usd": 0.15747640000000002,
+      "turns": 7,
+      "model": "claude-opus-5-5",
+      "answer": 149604,
+      "outcome": "correct"
+    },
+    {
+      "session": "B-q2",
+      "arm": "B",
+      "question": "q2",
+      "wall_seconds": 24.0,
+      "cost_usd": 0.1874928,
+      "turns": 8,
+      "model": "claude-opus-5-5",
+      "answer": 9,
+      "outcome": "correct"
+    },
+    {
+      "session": "B-q3",
+      "arm": "B",
+      "question": "q3",
+      "wall_seconds": 21.0,
+      "cost_usd": 0.1851966,
+      "turns": 6,
+      "model": "claude-opus-5-5",
+      "answer": 47,
+      "outcome": "correct"
+    },
+    {
+      "session": "B-q4",
+      "arm": "B",
+      "question": "q4",
+      "wall_seconds": 19.0,
+      "cost_usd": 0.1540866,
+      "turns": 6,
+      "model": "claude-opus-5-5",
+      "answer": {
+        "floodnet_events": 39,
+        "street_flooding_311_requests": 233
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "B-q5",
+      "arm": "B",
+      "question": "q5",
+      "wall_seconds": 15.3,
+      "cost_usd": 0.08744099999999999,
+      "turns": 7,
+      "model": "claude-opus-5-5",
+      "answer": null,
+      "outcome": "correct"
+    },
+    {
+      "session": "B-q6",
+      "arm": "B",
+      "question": "q6",
+      "wall_seconds": 30.3,
+      "cost_usd": 0.21493980000000001,
+      "turns": 9,
+      "model": "claude-opus-5-5",
+      "answer": {
+        "boroct2020": "4001903",
+        "geoid": "36081001903",
+        "tract_label": "19.03",
+        "borough": "Queens",
+        "requests": 59
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "C-q1",
+      "arm": "C",
+      "question": "q1",
+      "wall_seconds": 20.0,
+      "cost_usd": 0.10692140000000001,
+      "turns": 7,
+      "model": "claude-opus-5-5",
+      "answer": 149604,
+      "outcome": "correct"
+    },
+    {
+      "session": "C-q2",
+      "arm": "C",
+      "question": "q2",
+      "wall_seconds": 25.1,
+      "cost_usd": 0.1418424,
+      "turns": 8,
+      "model": "claude-opus-5-5",
+      "answer": 9,
+      "outcome": "correct"
+    },
+    {
+      "session": "C-q3",
+      "arm": "C",
+      "question": "q3",
+      "wall_seconds": 41.8,
+      "cost_usd": 0.167712,
+      "turns": 9,
+      "model": "claude-opus-5-5",
+      "answer": 47,
+      "outcome": "correct"
+    },
+    {
+      "session": "C-q4",
+      "arm": "C",
+      "question": "q4",
+      "wall_seconds": 28.9,
+      "cost_usd": 0.1600814,
+      "turns": 10,
+      "model": "claude-opus-5-5",
+      "answer": {
+        "floodnet_events_began": 39,
+        "street_flooding_311_requests_opened": 233
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "C-q5",
+      "arm": "C",
+      "question": "q5",
+      "wall_seconds": 16.8,
+      "cost_usd": 0.08890100000000001,
+      "turns": 6,
+      "model": "claude-opus-5-5",
+      "answer": null,
+      "outcome": "correct"
+    },
+    {
+      "session": "C-q6",
+      "arm": "C",
+      "question": "q6",
+      "wall_seconds": 62.7,
+      "cost_usd": 0.464241,
+      "turns": 16,
+      "model": "claude-opus-5-5",
+      "answer": {
+        "boroct2020": "4001903",
+        "geoid": "36081001903",
+        "tract": "Census Tract 19.03, Queens (Long Island City-Hunters Point)",
+        "requests": 59
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q1",
+      "arm": "D",
+      "question": "q1",
+      "wall_seconds": 22.4,
+      "cost_usd": 0.11371499999999998,
+      "turns": 8,
+      "model": "claude-opus-5-5",
+      "answer": 149604,
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q2",
+      "arm": "D",
+      "question": "q2",
+      "wall_seconds": 23.9,
+      "cost_usd": 0.1568238,
+      "turns": 9,
+      "model": "claude-opus-5-5",
+      "answer": 9,
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q3",
+      "arm": "D",
+      "question": "q3",
+      "wall_seconds": 18.9,
+      "cost_usd": 0.1254092,
+      "turns": 7,
+      "model": "claude-opus-5-5",
+      "answer": 47,
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q4",
+      "arm": "D",
+      "question": "q4",
+      "wall_seconds": 15.0,
+      "cost_usd": 0.15672220000000003,
+      "turns": 5,
+      "model": "claude-opus-5-5",
+      "answer": {
+        "floodnet_events": 39,
+        "street_flooding_311_requests": 233
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q5",
+      "arm": "D",
+      "question": "q5",
+      "wall_seconds": 17.7,
+      "cost_usd": 0.080012,
+      "turns": 6,
+      "model": "claude-opus-5-5",
+      "answer": null,
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q6",
+      "arm": "D",
+      "question": "q6",
+      "wall_seconds": 18.6,
+      "cost_usd": 0.17006480000000002,
+      "turns": 6,
+      "model": "claude-opus-5-5",
+      "answer": {
+        "boroct2020": "4001903",
+        "requests": 59
+      },
+      "outcome": "correct"
+    }
+  ]
+}

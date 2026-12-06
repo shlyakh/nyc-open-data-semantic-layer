@@ -1,0 +1,60 @@
+{
+  "building_stormwater": {
+    "duckdb_rows": 241435,
+    "geopandas_rows": 241435,
+    "only_duckdb": 0,
+    "only_geopandas": 0,
+    "identical": true,
+    "examples_only_duckdb": [],
+    "examples_only_geopandas": []
+  },
+  "footprint_stormwater": {
+    "duckdb_rows": 274486,
+    "geopandas_rows": 274486,
+    "only_duckdb": 0,
+    "only_geopandas": 0,
+    "identical": true,
+    "examples_only_duckdb": [],
+    "examples_only_geopandas": []
+  },
+  "sensor_stormwater": {
+    "duckdb_rows": 942,
+    "geopandas_rows": 942,
+    "only_duckdb": 0,
+    "only_geopandas": 0,
+    "identical": true,
+    "examples_only_duckdb": [],
+    "examples_only_geopandas": []
+  },
+  "request_tract": {
+    "duckdb_rows": 208725,
+    "geopandas_rows": 208725,
+    "only_duckdb": 0,
+    "only_geopandas": 0,
+    "identical": true,
+    "examples_only_duckdb": [],
+    "examples_only_geopandas": []
+  },
+  "check_building_tract": {
+    "duckdb_rows": 861717,
+    "geopandas_rows": 861717,
+    "only_duckdb": 0,
+    "only_geopandas": 0,
+    "identical": true,
+    "examples_only_duckdb": [],
+    "examples_only_geopandas": []
+  },
+  "published_tract_agreement": {
+    "buildings": 861876,
+    "buildings_matched": 861717,
+    "buildings_unmatched": 159,
+    "rows_agreeing": 861665,
+    "share": 0.99994,
+    "passes_99_9": true
+  },
+  "timings": {
+    "duckdb_build_s": 10.3,
+    "geopandas_s": 96.0
+  },
+  "passed": true
+}

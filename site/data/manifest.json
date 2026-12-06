@@ -1,0 +1,487 @@
+{
+  "snapshot_started": "2026-12-06T17:46:08+00:00",
+  "sources": {
+    "buildings": {
+      "dataset_id": "bsin-59hv",
+      "portal_name": "Building Elevation and Subgrade (BES)",
+      "portal_rows_updated_at": "2023-09-19T16:07:13+00:00",
+      "filter": null,
+      "columns": [
+        "bin",
+        "bbl",
+        "pluto_bbl",
+        "borough",
+        "block",
+        "lot",
+        "address",
+        "z_grade",
+        "z_floor",
+        "subgrade",
+        "latitude",
+        "longitude",
+        "council",
+        "borocd",
+        "boroct2020",
+        "nta2020",
+        "cdta2020"
+      ],
+      "order": ":id",
+      "page_size": 100000,
+      "pages": 9,
+      "rows_downloaded": 861876,
+      "portal_count_before": 861876,
+      "portal_count_after": 861876,
+      "download_started": "2026-12-06T17:46:08+00:00",
+      "download_finished": "2026-12-06T17:51:55+00:00",
+      "column_types": {
+        "bin": "number",
+        "bbl": "text",
+        "borough": "number",
+        "block": "number",
+        "lot": "number",
+        "address": "text",
+        "z_grade": "number",
+        "z_floor": "number",
+        "subgrade": "text",
+        "latitude": "number",
+        "longitude": "number",
+        "pluto_bbl": "number",
+        "council": "number",
+        "borocd": "number",
+        "boroct2020": "text",
+        "nta2020": "text",
+        "cdta2020": "text"
+      },
+      "key_normalisation": {
+        "bin": {
+          "width": 7,
+          "source_non_empty": 861876,
+          "valid": 861876,
+          "set_to_null": 0
+        },
+        "bbl": {
+          "width": 10,
+          "source_non_empty": 861876,
+          "valid": 861861,
+          "set_to_null": 15
+        },
+        "pluto_bbl": {
+          "width": 10,
+          "source_non_empty": 861876,
+          "valid": 861861,
+          "set_to_null": 15
+        }
+      },
+      "rows_loaded": 861876
+    },
+    "pluto": {
+      "dataset_id": "64uk-42ks",
+      "portal_name": "Primary Land Use Tax Lot Output (PLUTO)",
+      "portal_rows_updated_at": "2026-11-23T23:27:26+00:00",
+      "filter": null,
+      "columns": [
+        "bbl",
+        "borocode",
+        "cd",
+        "bct2020",
+        "bldgclass",
+        "landuse",
+        "numbldgs",
+        "unitsres",
+        "yearbuilt",
+        "bsmtcode",
+        "firm07_flag",
+        "pfirm15_flag",
+        "latitude",
+        "longitude"
+      ],
+      "order": ":id",
+      "page_size": 100000,
+      "pages": 9,
+      "rows_downloaded": 858312,
+      "portal_count_before": 858312,
+      "portal_count_after": 858312,
+      "download_started": "2026-12-06T17:51:56+00:00",
+      "download_finished": "2026-12-06T17:53:53+00:00",
+      "column_types": {
+        "cd": "number",
+        "bldgclass": "text",
+        "landuse": "number",
+        "numbldgs": "number",
+        "unitsres": "number",
+        "bsmtcode": "number",
+        "yearbuilt": "number",
+        "borocode": "number",
+        "bbl": "number",
+        "latitude": "number",
+        "longitude": "number",
+        "firm07_flag": "number",
+        "pfirm15_flag": "number",
+        "bct2020": "text"
+      },
+      "key_normalisation": {
+        "bbl": {
+          "width": 10,
+          "source_non_empty": 858312,
+          "valid": 858312,
+          "set_to_null": 0
+        }
+      },
+      "rows_loaded": 858312
+    },
+    "floodnet_events": {
+      "dataset_id": "aq7i-eu5q",
+      "portal_name": "FloodNet: Street Flooding Events Measured by FloodNet Sensors",
+      "portal_rows_updated_at": "2026-12-01T14:17:18+00:00",
+      "filter": null,
+      "columns": [
+        "sensor_id",
+        "sensor_name",
+        "flood_start_time",
+        "flood_end_time",
+        "max_depth_inches",
+        "onset_time_mins",
+        "drain_time_mins",
+        "duration_mins",
+        "duration_above_4_inches_mins",
+        "duration_above_12_inches_mins",
+        "duration_above_24_inches_mins"
+      ],
+      "order": ":id",
+      "page_size": 100000,
+      "pages": 1,
+      "rows_downloaded": 3714,
+      "portal_count_before": 3714,
+      "portal_count_after": 3714,
+      "download_started": "2026-12-06T17:53:53+00:00",
+      "download_finished": "2026-12-06T17:54:24+00:00",
+      "column_types": {
+        "sensor_name": "text",
+        "sensor_id": "text",
+        "flood_start_time": "calendar_date",
+        "flood_end_time": "calendar_date",
+        "max_depth_inches": "number",
+        "onset_time_mins": "number",
+        "drain_time_mins": "number",
+        "duration_mins": "number",
+        "duration_above_4_inches_mins": "number",
+        "duration_above_12_inches_mins": "number",
+        "duration_above_24_inches_mins": "number"
+      },
+      "key_normalisation": {},
+      "rows_loaded": 3714
+    },
+    "floodnet_sensors": {
+      "dataset_id": "kb2e-tjy3",
+      "portal_name": "FloodNet: Sensor Deployment Metadata",
+      "portal_rows_updated_at": "2026-12-01T14:17:45+00:00",
+      "filter": null,
+      "columns": [
+        "sensor_id",
+        "sensor_name",
+        "date_installed",
+        "date_removed",
+        "tidally_influenced",
+        "street_name",
+        "borough",
+        "zipcode",
+        "community_board",
+        "council_district",
+        "census_tract",
+        "nta",
+        "latitude",
+        "longitude",
+        "lowest_point_height_delta_inches"
+      ],
+      "order": ":id",
+      "page_size": 100000,
+      "pages": 1,
+      "rows_downloaded": 496,
+      "portal_count_before": 496,
+      "portal_count_after": 496,
+      "download_started": "2026-12-06T17:54:24+00:00",
+      "download_finished": "2026-12-06T17:54:25+00:00",
+      "column_types": {
+        "sensor_name": "text",
+        "sensor_id": "text",
+        "date_installed": "calendar_date",
+        "tidally_influenced": "text",
+        "date_removed": "calendar_date",
+        "street_name": "text",
+        "borough": "text",
+        "zipcode": "text",
+        "community_board": "number",
+        "council_district": "text",
+        "census_tract": "text",
+        "nta": "text",
+        "latitude": "number",
+        "longitude": "number",
+        "lowest_point_height_delta_inches": "number"
+      },
+      "key_normalisation": {},
+      "rows_loaded": 496
+    },
+    "fvi": {
+      "dataset_id": "mrjc-v9pm",
+      "portal_name": "New York City's Flood Vulnerability Index",
+      "portal_rows_updated_at": "2024-03-06T19:39:32+00:00",
+      "filter": null,
+      "columns": [
+        "geoid",
+        "fshri",
+        "ss_cur",
+        "ss_50s",
+        "ss_80s",
+        "tid_20s",
+        "tid_50s",
+        "tid_80s"
+      ],
+      "order": ":id",
+      "page_size": 100000,
+      "pages": 1,
+      "rows_downloaded": 2209,
+      "portal_count_before": 2209,
+      "portal_count_after": 2209,
+      "download_started": "2026-12-06T17:54:25+00:00",
+      "download_finished": "2026-12-06T17:54:46+00:00",
+      "column_types": {
+        "geoid": "text",
+        "fshri": "text",
+        "ss_cur": "text",
+        "ss_50s": "text",
+        "ss_80s": "text",
+        "tid_20s": "text",
+        "tid_50s": "text",
+        "tid_80s": "text"
+      },
+      "key_normalisation": {},
+      "rows_loaded": 2209
+    },
+    "requests_311": {
+      "dataset_id": "erm2-nwe9",
+      "portal_name": "311 Service Requests from 2020 to Present",
+      "portal_rows_updated_at": "2026-12-06T03:01:01+00:00",
+      "filter": "complaint_type IN ('Sewer', 'Sewer Maintenance')",
+      "columns": [
+        "unique_key",
+        "created_date",
+        "closed_date",
+        "agency",
+        "complaint_type",
+        "descriptor",
+        "location_type",
+        "incident_zip",
+        "incident_address",
+        "borough",
+        "community_board",
+        "council_district",
+        "bbl",
+        "status",
+        "latitude",
+        "longitude"
+      ],
+      "paging": "keyset on :id",
+      "page_size": 100000,
+      "pages": 3,
+      "rows_downloaded": 210729,
+      "portal_count_before": 210729,
+      "portal_count_after": 210646,
+      "download_started": "2026-12-06T20:04:16+00:00",
+      "download_finished": "2026-12-06T20:05:01+00:00",
+      "column_types": {
+        "unique_key": "text",
+        "created_date": "calendar_date",
+        "closed_date": "calendar_date",
+        "agency": "text",
+        "complaint_type": "text",
+        "descriptor": "text",
+        "location_type": "text",
+        "incident_zip": "text",
+        "incident_address": "text",
+        "status": "text",
+        "community_board": "text",
+        "council_district": "text",
+        "bbl": "text",
+        "borough": "text",
+        "latitude": "number",
+        "longitude": "number"
+      },
+      "key_normalisation": {
+        "bbl": {
+          "width": 10,
+          "source_non_empty": 171552,
+          "valid": 171525,
+          "set_to_null": 27
+        }
+      },
+      "rows_loaded": 210729
+    },
+    "census_tracts": {
+      "dataset_id": "63ge-mke6",
+      "portal_name": "2020 Census Tracts",
+      "portal_rows_updated_at": "2026-11-02T19:12:37+00:00",
+      "format": "geojson",
+      "rows_downloaded": 2325,
+      "portal_count_before": 2325,
+      "portal_count_after": 2325,
+      "download_started": "2026-12-06T18:41:26+00:00",
+      "download_finished": "2026-12-06T18:41:41+00:00",
+      "rows_loaded": 2325
+    },
+    "stormwater_zones": {
+      "dataset_id": "9i7c-xyvv",
+      "portal_name": "NYC Stormwater Flood Maps",
+      "portal_rows_updated_at": "2024-07-03T21:04:08+00:00",
+      "format": "zip of file geodatabases",
+      "url": "https://data.cityofnewyork.us/download/9i7c-xyvv/application/zip",
+      "zip_bytes": 33785094,
+      "download_started": "2026-12-06T18:41:41+00:00",
+      "download_finished": "2026-12-06T18:41:43+00:00",
+      "layers": [
+        {
+          "geodatabase": "NYC_Stormwater_Flood_Map_Extreme_Flood_3_66_inches_per_hr_with_2080_Sea_Level_Rise.gdb",
+          "scenario": "extreme_2080",
+          "rainfall_in_per_hr": 3.66,
+          "sea_level": "2080",
+          "status": "loaded",
+          "features": 3,
+          "crs": [
+            "EPSG:2263"
+          ]
+        },
+        {
+          "geodatabase": "NYC_Stormwater_Flood_Map_Limited_Flood_1_77_inches_per_hr_with_Current_Sea_Levels.gdb",
+          "scenario": "limited_current",
+          "rainfall_in_per_hr": 1.77,
+          "sea_level": "current",
+          "status": "unreadable",
+          "error": "Binder Error: Referenced column \"Flooding_Category\" not found in FROM clause!"
+        },
+        {
+          "geodatabase": "NYC_Stormwater_Flood_Map_Moderate_Flood_2_13_per_hr_with_2050_Sea_Level_Rise.gdb",
+          "scenario": "moderate_2050",
+          "rainfall_in_per_hr": 2.13,
+          "sea_level": "2050",
+          "status": "loaded",
+          "features": 3,
+          "crs": [
+            "EPSG:2263"
+          ]
+        },
+        {
+          "geodatabase": "NYC_Stormwater_Flood_Map_Moderate_Flood_2_13_inches_per_hr_with_Current_Sea_Levels.gdb",
+          "scenario": "moderate_current",
+          "rainfall_in_per_hr": 2.13,
+          "sea_level": "current",
+          "status": "loaded",
+          "features": 2,
+          "crs": [
+            "EPSG:2263"
+          ]
+        }
+      ],
+      "rows_loaded": 8
+    },
+    "footprints": {
+      "dataset_id": "5zhs-2jue",
+      "portal_name": "BUILDING",
+      "portal_rows_updated_at": "2026-12-01T02:01:36+00:00",
+      "filter": null,
+      "columns": [
+        "bin",
+        "base_bbl",
+        "mappluto_bbl",
+        "doitt_id",
+        "construction_year",
+        "height_roof",
+        "ground_elevation",
+        "feature_code",
+        "last_status_type",
+        "the_geom"
+      ],
+      "paging": "keyset on :id",
+      "page_size": 100000,
+      "pages": 11,
+      "rows_downloaded": 1082914,
+      "portal_count_before": 1082914,
+      "portal_count_after": 1082914,
+      "download_started": "2026-12-06T20:17:05+00:00",
+      "download_finished": "2026-12-06T20:24:55+00:00",
+      "column_types": {
+        "the_geom": "multipolygon",
+        "bin": "number",
+        "doitt_id": "number",
+        "base_bbl": "text",
+        "construction_year": "number",
+        "feature_code": "number",
+        "ground_elevation": "number",
+        "height_roof": "number",
+        "last_status_type": "text",
+        "mappluto_bbl": "text"
+      },
+      "key_normalisation": {
+        "bin": {
+          "width": 7,
+          "source_non_empty": 1082914,
+          "valid": 1082914,
+          "set_to_null": 0
+        },
+        "base_bbl": {
+          "width": 10,
+          "source_non_empty": 1082914,
+          "valid": 1082914,
+          "set_to_null": 0
+        },
+        "mappluto_bbl": {
+          "width": 10,
+          "source_non_empty": 1082914,
+          "valid": 1082914,
+          "set_to_null": 0
+        }
+      },
+      "rows_loaded": 1082914
+    }
+  },
+  "snapshot_finished": "2026-12-06T18:41:43+00:00",
+  "environment": {
+    "duckdb": "2.0.1",
+    "spatial": "37bff11aea",
+    "python": "3.15.2"
+  },
+  "tables": {
+    "buildings": 861876,
+    "census_tracts": 2325,
+    "floodnet_events": 3714,
+    "floodnet_sensors": 496,
+    "footprints": 1082914,
+    "fvi": 2209,
+    "pluto": 858312,
+    "requests_311": 210729,
+    "stormwater_zones": 8
+  },
+  "check": {
+    "passed": true,
+    "failures": [],
+    "at": "2026-12-06T20:25:05+00:00"
+  },
+  "redownloaded": [
+    {
+      "tables": [
+        "requests_311"
+      ],
+      "at": "2026-12-06T20:03:14+00:00"
+    },
+    {
+      "tables": [
+        "requests_311"
+      ],
+      "at": "2026-12-06T20:05:01+00:00"
+    },
+    {
+      "tables": [
+        "footprints"
+      ],
+      "at": "2026-12-06T20:24:55+00:00"
+    }
+  ]
+}

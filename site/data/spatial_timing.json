@@ -1,0 +1,76 @@
+{
+  "query_file": "flood/spatial_timing.py",
+  "cap_seconds": 600,
+  "machine": {
+    "platform": "macOS-14.5-arm64-arm-64bit-Mach-O",
+    "cpus": 8
+  },
+  "measured": "2026-12-06T20:28:04+00:00",
+  "tasks": [
+    {
+      "id": "q3",
+      "task": "Subgrade buildings in Queens CD 8 within 25 ft of the deep zone, moderate_current",
+      "runs": {
+        "bridge": {
+          "seconds": 0.006,
+          "finished": true,
+          "answer": 47
+        },
+        "subdivide": {
+          "seconds": 0.221,
+          "finished": true,
+          "answer": 47
+        },
+        "raw": {
+          "seconds": 9.07,
+          "finished": true,
+          "answer": 47
+        }
+      }
+    },
+    {
+      "id": "citywide",
+      "task": "All buildings within 25 ft of any zone of moderate_current (one bridge scenario)",
+      "runs": {
+        "bridge": {
+          "seconds": 0.003,
+          "finished": true,
+          "answer": 18389
+        },
+        "subdivide": {
+          "seconds": 0.422,
+          "finished": true,
+          "answer": 18389
+        },
+        "raw": {
+          "seconds": 6.3,
+          "finished": false,
+          "error": "Out of Memory Error: failed to allocate data of size 16.0 MiB (12.8 GiB/12.7 GiB used)"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "task": "Census tract with the most 311 street flooding requests opened from January 1 to November 30, 2026",
+      "runs": {
+        "bridge": {
+          "seconds": 0.008,
+          "finished": true,
+          "answer": [
+            "4001903",
+            59
+          ]
+        },
+        "raw": {
+          "seconds": 0.025,
+          "finished": true,
+          "answer": [
+            "4001903",
+            59
+          ]
+        }
+      }
+    }
+  ],
+  "failures": []
+}

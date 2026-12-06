@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYC flood data: which joins work, and what an AI agent needs to know</title>
+<meta name="description" content="A join map, a semantic model and a spatial layer for NYC Open Data flood datasets, with a small test of whether they change an AI agent's answers.">
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #fafaf9;
+    --surface-1: #ffffff;
+    --border: #e4e4e2;
+    --grid: #ececea;
+    --text-primary: #191919;
+    --text-secondary: #5c5c5c;
+    --link: #1757ac;
+    --bar: #257de0;
+    --bar-track: #eef3fa;
+    --good: #0a7d1d;
+    --critical: #c22f30;
+    --neutral: #6b6b6b;
+    --code-bg: #f2f2f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-0: #121212;
+      --surface-1: #191919;
+      --border: #333333;
+      --grid: #2a2a2a;
+      --text-primary: #efefef;
+      --text-secondary: #a3a3a3;
+      --link: #84b9f3;
+      --bar: #338ced;
+      --bar-track: #23272e;
+      --good: #0aac23;
+      --critical: #eb6263;
+      --neutral: #9c9c9c;
+      --code-bg: #242424;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--surface-0); color: var(--text-primary);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 64rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .75rem; }
+  h2 { font-size: 1.35rem; margin: 2.75rem 0 .5rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .35rem; }
+  p { margin: .5rem 0 1rem; max-width: 46rem; }
+  .lede { font-size: 1.08rem; }
+  .meta { color: var(--text-secondary); font-size: .9rem; }
+  a { color: var(--link); }
+  code { font: .88em ui-monospace, SFMono-Regular, Menlo, monospace;
+         background: var(--code-bg); padding: .05em .3em; border-radius: 3px; }
+  .panel { background: var(--surface-1); border: 1px solid var(--border);
+           border-radius: 8px; padding: 1rem 1.1rem; }
+  .table-wrap { overflow-x: auto; background: var(--surface-1);
+                border: 1px solid var(--border); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  caption { text-align: left; padding: .75rem .9rem .25rem; color: var(--text-secondary);
+            font-size: .85rem; caption-side: top; }
+  th, td { padding: .45rem .9rem; border-top: 1px solid var(--grid); vertical-align: top;
+           text-align: left; }
+  thead th { border-top: 0; font-weight: 600; font-size: .8rem; color: var(--text-secondary);
+             text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.sub td:first-child { padding-left: 2rem; color: var(--text-secondary); }
+  tr.sub td { border-top-style: dotted; }
+  .how { color: var(--text-secondary); font-size: .85rem; }
+  .rate { display: flex; align-items: center; gap: .55rem; min-width: 11rem; }
+  .rate .track { flex: 1; height: 8px; background: var(--bar-track); border-radius: 4px;
+                 position: relative; min-width: 6rem; }
+  .rate .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar);
+                border-radius: 4px; }
+  .rate .val { width: 3.6rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+           gap: 1rem; margin-top: 1rem; }
+  .card .big { font-size: 1.7rem; font-weight: 650; line-height: 1.15; margin: .2rem 0 .35rem;
+               font-variant-numeric: tabular-nums; }
+  .card p { margin: .3rem 0 0; font-size: .92rem; }
+  .grid2 { display: grid; grid-template-columns: auto 1fr 1fr; gap: .6rem; align-items: stretch; }
+  .grid2 .axis { color: var(--text-secondary); font-size: .85rem; align-self: center;
+                 text-align: center; }
+  .arm h3 { display: flex; justify-content: space-between; gap: 1rem; }
+  .arm .score { font-variant-numeric: tabular-nums; }
+  .chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+  .chip { font-size: .8rem; border: 1px solid var(--border); border-radius: 999px;
+          padding: .1rem .55rem; white-space: nowrap; }
+  .chip.correct { color: var(--good); border-color: currentColor; }
+  .chip.wrong { color: var(--critical); border-color: currentColor; }
+  .chip.other { color: var(--neutral); }
+  .notice { border-left: 3px solid var(--bar); padding: .5rem .9rem; background: var(--surface-1); }
+  .logbar { display: flex; align-items: center; gap: .55rem; min-width: 12rem; }
+  .logbar .track { flex: 1; height: 8px; background: var(--bar-track); border-radius: 4px;
+                   position: relative; min-width: 6rem; }
+  .logbar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar);
+                  border-radius: 4px; }
+  .logbar .val { width: 5.2rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .dnf { color: var(--critical); font-size: .85rem; }
+  ul.links li { margin: .25rem 0; }
+  footer { margin-top: 3rem; color: var(--text-secondary); font-size: .85rem; }
+  :root { --spatial: #c4530a; --water: #9ccbf2; --ground: #f1efe9; --bldg: #cfccc5;
+          --bldg-edge: #8f8b83; --hint: #8a8a8a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --spatial: #f0904a; --water: #2f6496; --ground: #23262b; --bldg: #4b4f56;
+            --bldg-edge: #80858d; --hint: #8c8c8c; }
+  }
+  * { min-width: 0; }
+  body { overflow-x: clip; }
+  pre { font: .82rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code-bg);
+        padding: .7rem .85rem; border-radius: 6px; overflow-x: auto; margin: .5rem 0 0; }
+  .k { color: var(--link); } .w { color: var(--spatial); }
+  /* What the agent is given */
+  .given { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1rem; margin-top: 1rem; }
+  .seg { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+  .seg button { font: inherit; font-size: .92rem; padding: .5rem .85rem; min-height: 44px;
+                border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+                border-radius: 8px; cursor: pointer; }
+  .seg button:hover { border-color: var(--text-secondary); }
+  .seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1);
+                                     border-color: var(--text-primary); }
+  .seg button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .fig { position: relative; height: 480px; background: var(--surface-1);
+         border: 1px solid var(--border); border-radius: 8px; }
+  .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fig text { font: 13px system-ui, -apple-system, sans-serif; fill: var(--text-primary);
+              paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; }
+  .fig text.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .side { align-self: start; }
+  .side h3 { margin-bottom: .5rem; }
+  .side ul { padding-left: 1.1rem; margin: .4rem 0; }
+  .side li { margin: .3rem 0; font-size: .92rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .85rem;
+            color: var(--text-secondary); margin-top: .6rem; }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .legend i { display: inline-block; width: 22px; border-top: 2px solid; }
+  /* Semantic layer */
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+  .three .count { font-size: 1.6rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+  .pair h3 { font-size: .98rem; }
+  .verdict { font-size: .9rem; margin: .5rem 0 0; }
+  .verdict.bad { color: var(--critical); } .verdict.good { color: var(--good); }
+  details { margin-top: 1rem; }
+  summary { cursor: pointer; color: var(--link); }
+  ol.notes li { margin: .5rem 0; max-width: 52rem; font-size: .93rem; }
+  /* Spatial */
+  .scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+  .scene { display: flex; flex-direction: column; }
+  .scene > p { flex: 1; }
+  .scene svg { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .scene h3 { margin-top: .6rem; }
+  .scene .pred { font: .8rem ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-secondary); }
+  .scene .rate { margin-top: .4rem; }
+  .scene .rate .fill { background: var(--spatial); }
+  .scene .rate .val { width: 5rem; }
+  .keyrow { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .85rem; color: var(--text-secondary); margin-top: .6rem; }
+  .keyrow span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--bldg-edge); }
+  .mini svg { width: 100%; height: auto; display: block; margin-bottom: .5rem; }
+  @media (max-width: 900px) { .given { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .three, .scenes { grid-template-columns: minmax(0, 1fr); }
+                              .pair { grid-template-columns: minmax(0, 1fr); }
+                              .cards { grid-template-columns: minmax(0, 1fr); }
+                              .grid2 { grid-template-columns: minmax(0, 1fr); }
+                              .grid2 .axis:empty { display: none; } }
+  @media (max-width: 600px) { .fig { height: 420px; } table { font-size: 13px; }
+                              th, td { padding: 6px 6px; } main { padding-inline: 16px; } }
+  @media (forced-colors: active) { .fill { background: CanvasText !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>NYC flood data: which joins work, and what an AI agent needs to know</h1>
+    <p class="lede">Most datasets on the NYC Open Data portal are wide, flattened tables. The keys
+      that once linked them survive in inconsistent forms, and the most useful joins between flood
+      datasets have no key at all: they are spatial. This page measures how well each join works,
+      publishes the joins as an <a href="https://github.com/apache/ossie">Apache Ossie</a> semantic
+      model and a set of precomputed spatial joins, and tests on six questions whether either one
+      changes an AI agent's answers. Flooding is the first domain; the method is meant to carry
+      over to others.</p>
+    <p class="meta" id="snapshot">Loading data…</p>
+  </header>
+
+  <section aria-labelledby="h-given">
+    <h2 id="h-given">Two layers between an agent and the tables</h2>
+    <p>An AI agent asked a question about these datasets starts with a database and nothing else.
+      The <strong>semantic layer</strong> is a description of the data: which columns are keys, which
+      tables join and how, and what goes wrong if you join them naively. The <strong>spatial layer</strong>
+      is a set of tables in the database that hold spatial joins already done, so that "is this
+      building in a flood zone" becomes an ordinary lookup by key. Pick a combination to see what
+      the agent is given; these are the four arms of the test further down.</p>
+    <div class="seg" role="group" aria-label="What the agent is given" id="arms">
+      <button type="button" id="arm-A" data-arm="A" aria-pressed="false">A · no layers</button>
+      <button type="button" id="arm-B" data-arm="B" aria-pressed="false">B · semantic layer</button>
+      <button type="button" id="arm-C" data-arm="C" aria-pressed="false">C · spatial layer</button>
+      <button type="button" id="arm-D" data-arm="D" aria-pressed="true">D · both</button>
+    </div>
+    <div class="given">
+      <div>
+        <div class="fig" id="graph" role="img" aria-label="Tables and the joins between them"></div>
+        <div class="legend">
+          <span><i style="border-color:var(--bar)"></i>join by key, described in the model</span>
+          <span><i style="border-color:var(--spatial)"></i>spatial join through a bridge table</span>
+          <span><i style="border-color:var(--spatial);border-top-style:dashed"></i>spatial join the agent must run</span>
+          <span><i style="border-color:var(--hint);border-top-style:dotted"></i>undocumented, found by column name</span>
+        </div>
+      </div>
+      <div class="panel side" id="armtext" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-semantic">
+    <h2 id="h-semantic">The semantic layer writes down what an analyst knows</h2>
+    <p>NYC Open Data publishes each dataset on its own. Nothing on the portal says that
+      <code>buildings.bbl</code> and <code>pluto.bbl</code> name the same tax lot, that one lot can
+      hold hundreds of buildings, or that FloodNet records times in UTC while 311 records New York
+      time. An experienced analyst carries this in their head; an agent has to rediscover it from the
+      data, every time, and often doesn't.</p>
+    <p>The semantic layer is one YAML file in the <a href="https://github.com/apache/ossie">Apache
+      Ossie</a> format. It changes nothing in the database. The agent reads it before writing SQL,
+      the way a new colleague reads a data dictionary. It holds three kinds of thing:</p>
+    <div class="three" id="anatomy"></div>
+
+    <h3 style="margin-top:2rem">Worked example: one lot, many buildings</h3>
+    <p id="fanout-lede"></p>
+    <div class="pair">
+      <div class="panel">
+        <h3>Without the warning</h3>
+        <p class="how" style="margin:0">Join, filter, sum. Every lot value is repeated once per building.</p>
+<pre>SELECT sum(p.unitsres)
+FROM buildings b
+JOIN pluto p ON p.bbl = b.bbl
+WHERE b.subgrade = 'Y'
+  AND p.pfirm15_flag = 1;</pre>
+        <p class="verdict bad">✗ A lot with three basement buildings counts its units three times.</p>
+      </div>
+      <div class="panel">
+        <h3>With the warning</h3>
+        <p class="how" style="margin:0">Find the lots first, then sum each lot once.</p>
+<pre>SELECT sum(unitsres)
+FROM pluto
+WHERE pfirm15_flag = 1
+  AND bbl IN (SELECT bbl FROM buildings
+              WHERE subgrade = 'Y');</pre>
+        <p class="verdict good">✓ Each lot is counted once, however many buildings it has.</p>
+      </div>
+    </div>
+    <details>
+      <summary>Read every note the agent is given</summary>
+      <p class="how">The model's top-level instructions, verbatim. Notes 1 to 7 are the semantic
+        layer (arms B and D); note 8 comes with the spatial layer (arm D).</p>
+      <ol class="notes" id="notes"></ol>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-spatial">
+    <h2 id="h-spatial">Spatial joins connect tables that share no key</h2>
+    <p>A building and a flood zone have no column in common. What links them is where they are.
+      A <strong>spatial join</strong> matches rows by geometry: a point inside a polygon, a point
+      within some distance of it, or two shapes that touch. Which test you pick changes the answer,
+      and on these maps it changes it a lot: the city's stormwater flood maps cut every building
+      footprint out of the flooded area, so the water stops at the walls.</p>
+    <div class="scenes" id="scenes"></div>
+    <div class="keyrow">
+      <span><span class="sw" style="background:var(--water);border-color:var(--water)"></span>flood zone as mapped</span>
+      <span><span class="sw" style="background:var(--bldg)"></span>building</span>
+      <span><span class="sw" style="background:var(--spatial);border-color:var(--spatial)"></span>counted as in the zone</span>
+      <span>Drawing is schematic; the counts under it are citywide, moderate rain at current sea level.</span>
+    </div>
+    <p style="margin-top:1rem" id="spatial-choice"></p>
+
+    <h3 style="margin-top:2rem">What else makes a spatial join hard</h3>
+    <div class="three">
+      <div class="panel mini">
+        <svg viewBox="0 0 240 110" aria-hidden="true">
+          <rect x="1" y="1" width="238" height="108" rx="6" fill="var(--ground)"/>
+          <g fill="none" stroke="var(--text-secondary)" stroke-width="1.5">
+            <path d="M40 80 L40 22 M40 80 L110 80"/><path d="M140 80 L140 22 M140 80 L210 80"/>
+          </g>
+          <circle cx="75" cy="45" r="5" fill="var(--spatial)"/>
+          <circle cx="185" cy="40" r="5" fill="var(--bar)"/>
+          <text x="75" y="100" text-anchor="middle" font-size="12" fill="var(--text-secondary)">degrees</text>
+          <text x="175" y="100" text-anchor="middle" font-size="12" fill="var(--text-secondary)">feet</text>
+        </svg>
+        <h3>Two coordinate systems</h3>
+        <p class="how">Building, sensor and 311 points come as latitude and longitude. The flood maps
+          are in New York State Plane, measured in feet. A point must be converted first, and DuckDB
+          reads EPSG:4326 as latitude first unless told <code>always_xy</code>: get that wrong and
+          every building lands in Antarctica.</p>
+      </div>
+      <div class="panel mini">
+        <svg viewBox="0 0 240 110" aria-hidden="true">
+          <rect x="1" y="1" width="238" height="108" rx="6" fill="var(--ground)"/>
+          <path d="M14 70 C30 20 60 30 70 50 S95 90 110 60 S105 20 120 30" fill="none" stroke="var(--water)" stroke-width="7" stroke-linecap="round"/>
+          <rect x="8" y="14" width="118" height="80" fill="none" stroke="var(--spatial)" stroke-dasharray="4 3"/>
+          <path d="M134 70 C150 20 180 30 190 50 S215 90 230 60" fill="none" stroke="var(--water)" stroke-width="7" stroke-linecap="round"/>
+          <g fill="none" stroke="var(--spatial)" stroke-dasharray="4 3">
+            <rect x="130" y="24" width="30" height="50"/><rect x="160" y="24" width="32" height="36"/>
+            <rect x="188" y="42" width="24" height="40"/><rect x="210" y="50" width="24" height="26"/>
+          </g>
+        </svg>
+        <h3>Polygons the size of a borough</h3>
+        <p class="how">Each scenario's zones are a few multipolygons with hundreds of thousands of
+          vertices. A spatial index works on bounding boxes, and a box around a whole borough rules
+          nothing out. Cutting the zones into small pieces first gives the index boxes it can use.</p>
+      </div>
+      <div class="panel mini">
+        <svg viewBox="0 0 240 110" aria-hidden="true">
+          <rect x="1" y="1" width="238" height="108" rx="6" fill="var(--ground)"/>
+          <rect x="30" y="20" width="90" height="70" fill="var(--water)"/>
+          <rect x="120" y="20" width="90" height="70" fill="var(--water)" opacity=".7"/>
+          <line x1="120" y1="12" x2="120" y2="98" stroke="var(--text-secondary)" stroke-dasharray="3 3"/>
+          <circle cx="120" cy="55" r="6" fill="var(--spatial)"/>
+        </svg>
+        <h3>One point, two pieces</h3>
+        <p class="how">After cutting, a building on a cut line touches two pieces of the same zone
+          and joins twice. Counting rows instead of distinct buildings overcounts. The fix is
+          <code>DISTINCT</code>, and it is easy to forget.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem">The spatial layer stores the answer</h3>
+    <div class="pair">
+      <div>
+        <p>The spatial layer runs each of these joins once, carefully, and stores the result as a
+          <em>bridge table</em>: plain rows of keys. <code>building_stormwater</code> has one row per
+          building, scenario and flood category. Asking which basement buildings are near the deep
+          flooding zone becomes a join on <code>bin</code>, with no geometry, no coordinate systems
+          and no <code>DISTINCT</code> trap.</p>
+        <p id="bridge-speed"></p>
+      </div>
+<pre>-- spatial layer: done once (simplified from bridges.sql)
+CREATE TABLE building_stormwater AS
+SELECT DISTINCT b.bin, z.scenario,
+       z.flooding_category
+FROM buildings b
+JOIN stormwater_sub z ON ST_DWithin(z.geom,
+  ST_Transform(ST_Point(b.longitude, b.latitude),
+    'EPSG:4326', 'EPSG:2263', always_xy := true),
+  25);
+
+-- the agent's query
+SELECT count(*)
+FROM buildings b
+JOIN building_stormwater s USING (bin)
+WHERE b.subgrade = 'Y'
+  AND s.scenario = 'moderate_current'
+  AND s.flooding_category = 2;</pre>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-joinmap">
+    <h2 id="h-joinmap">The join map</h2>
+    <p>One row per join. <em>Match rate</em> is the share of rows in the left table that find at
+      least one row on the right. For the stormwater rows it is the share of buildings or sensors
+      that meet a flood zone in that scenario, so a low rate there is a fact about flooding, not a
+      broken join. Rows made by a <em>bridge</em> use a table built by spatial join, because no key
+      exists.</p>
+    <div class="table-wrap">
+      <table id="joinmap">
+        <caption>Every number comes from <code>flood/join_map.sql</code>.</caption>
+        <thead><tr><th>Join</th><th>How it is made</th><th class="num">Left rows</th>
+          <th class="num">With a key</th><th class="num">Matched</th><th>Match rate</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-traps">
+    <h2 id="h-traps">Four traps</h2>
+    <p>Each is easy to miss when reading one table at a time, and each changes an answer.</p>
+    <div class="cards" id="traps"></div>
+  </section>
+
+  <section aria-labelledby="h-timing">
+    <h2 id="h-timing">What the spatial layer buys in speed</h2>
+    <p>The same questions answered three ways on one laptop: by looking the answer up in a
+      precomputed bridge table, by a spatial join at query time after cutting the flood polygons
+      into small pieces, and by a spatial join against the polygons as published. Each method gives
+      the same answer when it finishes. Bars use a logarithmic scale.</p>
+    <div class="table-wrap">
+      <table id="timing">
+        <caption id="timing-caption"></caption>
+        <thead><tr><th>Task</th><th>Bridge lookup</th><th>Join, polygons cut first</th>
+          <th>Join, published polygons</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-score">
+    <h2 id="h-score">Does it change an agent's answers?</h2>
+    <p>Six questions, each answered in a fresh, isolated session by four arms that differ in what
+      the agent is given: the semantic layer (the Ossie model file) or not, and the spatial layer
+      (bridge tables in the database) or not. Neighbouring arms differ in one thing only.</p>
+    <p class="notice"><strong>Six questions are an illustration, not evidence.</strong> They show
+      what the layers change on a handful of questions; they cannot support a general claim.
+    <p class="lede" id="score-head" style="font-weight:600"></p>
+    <div id="scorecard"></div>
+    <p style="margin-top:1rem">So on these six questions the layers changed how much work the agent
+      did, not whether it got there. Each question names its own trap (New York time, 25 feet, a
+      basement or cellar), and the model checked the data before trusting a join: without the notes
+      it avoided the fan-out and found both 311 codings by querying. Vaguer questions, weaker models
+      or larger schemas are where a written-down layer should matter more; this test does not
+      cover them.</p>
+  </section>
+
+  <section aria-labelledby="h-files">
+    <h2 id="h-files">Files</h2>
+    <ul class="links" id="links"></ul>
+    <h3 style="margin-top:1.5rem">Sources</h3>
+    <div class="table-wrap">
+      <table id="sources">
+        <caption>All from data.cityofnewyork.us; row counts as loaded in the snapshot.</caption>
+        <thead><tr><th>Table</th><th>Dataset</th><th class="num">Rows</th><th>Portal last updated</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p>This project is about joining data correctly. It makes no flood risk or damage estimate.
+      Prepared for a session proposal for NYC Open Data Week 2027.</p>
+  </footer>
+</main>
+
+<script>
+const REPO = "https://github.com/shlyakh/nyc-open-data-semantic-layer/blob/main/";
+const NAMES = {
+  buildings: "Buildings (elevation and basements)", pluto: "PLUTO tax lots",
+  floodnet_events: "FloodNet flood events", floodnet_sensors: "FloodNet sensors",
+  fvi: "Flood Vulnerability Index", census_tracts: "2020 census tracts",
+  requests_311: "311 sewer requests", stormwater_zones: "Stormwater flood zones",
+  footprints: "Building footprints",
+};
+const BRIDGE_TEXT = {
+  building_stormwater: "bridge: building centroid within 25 ft of a zone",
+  footprint_stormwater: "bridge: building footprint touches a zone",
+  sensor_stormwater: "bridge: sensor point inside a zone",
+  request_tract: "bridge: request point inside a tract",
+};
+const SCENARIO = {
+  moderate_current: "moderate rain, current sea level",
+  moderate_2050: "moderate rain, 2050 sea level",
+  extreme_2080: "extreme rain, 2080 sea level",
+};
+const fmt = n => (n === null || n === undefined) ? "–" : Number(n).toLocaleString("en-US");
+const pct = r => (r === null || r === undefined) ? "–" : (r * 100).toFixed(r >= 0.995 || r < 0.01 ? 2 : 1) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function load(name) {
+  const r = await fetch(`data/${name}.json`, {cache: "no-cache"});
+  if (!r.ok) throw new Error(`${name}: ${r.status}`);
+  return r.json();
+}
+
+function rateCell(rate, label) {
+  const w = rate === null ? 0 : Math.max(rate * 100, rate > 0 ? 1.5 : 0);
+  return `<div class="rate" title="${esc(label)}: ${pct(rate)}"><div class="track">
+    <div class="fill" style="width:${w}%"></div></div><span class="val">${pct(rate)}</span></div>`;
+}
+
+function renderJoinMap(jm) {
+  const rows = jm.rows;
+  const groups = [];
+  for (const r of rows) {
+    const key = `${r.left_table}|${r.right_table}|${r.made_by}|${r.left_key}`;
+    let g = groups.find(x => x.key === key);
+    if (!g) { g = {key, rows: []}; groups.push(g); }
+    g.rows.push(r);
+  }
+  const how = r => r.made_by === "key"
+    ? `key <code>${esc(r.left_key)}</code> = <code>${esc(r.right_key)}</code>`
+    : esc(BRIDGE_TEXT[r.made_by.replace("bridge ", "")] || r.made_by);
+  const label = r => `${NAMES[r.left_table] || r.left_table} → ${NAMES[r.right_table] || r.right_table}`;
+  const html = [];
+  for (const g of groups) {
+    const head = g.rows.find(r => r.segment === null || r.segment === "all");
+    const subs = g.rows.filter(r => r !== head);
+    if (head) {
+      html.push(`<tr><td>${esc(label(head))}</td><td class="how">${how(head)}</td>
+        <td class="num">${fmt(head.left_rows)}</td><td class="num">${fmt(head.left_with_key)}</td>
+        <td class="num">${fmt(head.left_matched)}</td><td>${rateCell(head.match_rate, label(head))}</td></tr>`);
+    } else {
+      html.push(`<tr><td>${esc(label(g.rows[0]))}</td><td class="how">${how(g.rows[0])}</td>
+        <td colspan="4" class="how">by scenario:</td></tr>`);
+    }
+    for (const r of subs) {
+      const seg = SCENARIO[r.segment] || r.segment;
+      html.push(`<tr class="sub"><td>${esc(seg)}</td><td></td>
+        <td class="num">${fmt(r.left_rows)}</td><td class="num">${fmt(r.left_with_key)}</td>
+        <td class="num">${fmt(r.left_matched)}</td><td>${rateCell(r.match_rate, seg)}</td></tr>`);
+    }
+  }
+  document.querySelector("#joinmap tbody").innerHTML = html.join("");
+}
+
+function note(notes, fact) {
+  const r = notes.rows.find(x => x.fact === fact);
+  if (!r) throw new Error(`missing note: ${fact}`);
+  return r.value;
+}
+
+function renderTraps(jm, notes) {
+  const n = f => Number(note(notes, f));
+  const jmRow = (made, seg) => jm.rows.find(r => r.made_by === made && r.segment === seg);
+  const inside = n("building centroids inside a moderate_current zone");
+  const buf = jmRow("bridge building_stormwater", "moderate_current").left_matched;
+  const fp = jmRow("bridge footprint_stormwater", "moderate_current").left_matched;
+  const diff = n("FloodNet events whose calendar date differs between UTC and New York time");
+  const events = n("FloodNet events");
+  const sj = n("street flooding requests Jan 1 to Nov 30, 2026: Street Flooding (SJ)");
+  const fos = n("street flooding requests Jan 1 to Nov 30, 2026: Flooding on Street");
+  const cards = [
+    {title: "Flood maps leave buildings out",
+     big: `${fmt(inside)} vs ${fmt(buf)}`,
+     text: `The stormwater flood polygons stop at building walls. In the moderate scenario at
+       current sea level only ${fmt(inside)} building centre points fall inside a flood zone, but
+       ${fmt(buf)} lie within 25 feet of one and ${fmt(fp)} building footprints touch one. A plain
+       point-in-polygon join undercounts by a factor of about ${Math.round(buf / inside)}.`},
+    {title: "One lot, many buildings",
+     big: fmt(n("PLUTO lots with more than one building in BES")),
+     text: `tax lots hold more than one building (up to ${fmt(n("most buildings on one lot"))}).
+       Join buildings to lots and sum a lot value such as residential units, and each of those lots
+       is counted once per building: ${fmt(n("buildings standing on a lot shared with another building"))}
+       buildings sit on shared lots.`},
+    {title: "UTC versus New York time",
+     big: `${fmt(diff)} of ${fmt(events)}`,
+     text: `FloodNet flood events start on a different calendar day in UTC than in New York time.
+       FloodNet records times in UTC; 311 records New York local time. Comparing them by date
+       without converting puts about ${Math.round(100 * diff / events)}% of events on the wrong day.`},
+    {title: "311 renamed its complaint types",
+     big: note(notes, "last request coded complaint_type Sewer"),
+     text: `is the last request coded <code>Sewer</code>. The same requests continue as
+       <code>Sewer Maintenance</code> with new descriptors. From January 1 to November 30, 2026,
+       ${fmt(sj)} street flooding requests use the old descriptor and ${fmt(fos)} the new one;
+       a filter on the old one alone misses ${Math.round(100 * fos / (sj + fos))}% of them.`},
+  ];
+  document.getElementById("traps").innerHTML = cards.map(c => `<div class="panel card">
+    <h3>${esc(c.title)}</h3><div class="big">${esc(c.big)}</div><p>${c.text}</p></div>`).join("");
+}
+
+function renderTiming(t) {
+  const all = t.tasks.flatMap(x => Object.values(x.runs)).filter(r => r.finished).map(r => r.seconds);
+  const lo = Math.log10(Math.min(...all) / 2), hi = Math.log10(Math.max(...all, t.cap_seconds));
+  const bar = r => {
+    if (!r) return `<span class="how">not needed</span>`;
+    if (!r.finished) {
+      const why = /Out of Memory/i.test(r.error || "") ? "ran out of memory" : "stopped at the time cap";
+      return `<span class="dnf">✗ did not finish: ${why} after ${r.seconds} s</span>`;
+    }
+    const w = 100 * (Math.log10(r.seconds) - lo) / (hi - lo);
+    const v = r.seconds < 1 ? `${Math.round(r.seconds * 1000)} ms` : `${r.seconds.toFixed(1)} s`;
+    return `<div class="logbar" title="${v}"><div class="track"><div class="fill"
+      style="width:${Math.max(w, 2)}%"></div></div><span class="val">${v}</span></div>`;
+  };
+  document.querySelector("#timing tbody").innerHTML = t.tasks.map(x => `<tr>
+    <td>${esc(x.task)}</td><td>${bar(x.runs.bridge)}</td><td>${bar(x.runs.subdivide)}</td>
+    <td>${bar(x.runs.raw)}</td></tr>`).join("");
+  document.getElementById("timing-caption").innerHTML = `From <code>${esc(t.query_file)}</code>,
+    measured ${esc(t.measured.slice(0, 10))} on ${esc(t.machine.cpus)} CPU cores with DuckDB 2.0.1;
+    runs stop at ${t.cap_seconds} s.`;
+}
+
+function renderScorecard(sc) {
+  const box = document.getElementById("scorecard");
+  if (!sc) {
+    box.innerHTML = `<div class="panel"><p><strong>Not run yet.</strong> The questions and
+      reference answers are ready; the four arms run once every reference answer is reviewed.</p></div>`;
+    return;
+  }
+  const arms = Object.keys(sc.arms);
+  const allCorrect = arms.every(a => sc.arms[a].correct === sc.arms[a].sessions);
+  const A = sc.arms.A, D = sc.arms.D;
+  const less = Math.round(100 * (1 - D.wall_seconds / A.wall_seconds));
+  const secs = v => `${Math.round(v)} s`;
+  document.getElementById("score-head").textContent = allCorrect
+    ? `Every arm answered every question correctly. With both layers the agent needed ${less}% less time and ${A.turns - D.turns} fewer turns than with none.`
+    : `Correct answers by arm: ${arms.map(a => `${a} ${sc.arms[a].correct} of ${sc.arms[a].sessions}`).join(", ")}.`;
+  const arm = a => {
+    const t = sc.arms[a];
+    return `<div class="panel arm"><h3><span>${a}: ${esc(t.label)}</span>
+      <span class="score">${t.correct} of ${t.sessions} correct</span></h3>
+      <div style="font-size:1.5rem;font-weight:650;font-variant-numeric:tabular-nums">${secs(t.wall_seconds)}</div>
+      <p class="meta" style="margin:0">for all six questions · ${t.turns} turns · about $${t.cost_usd.toFixed(2)}</p></div>`;
+  };
+  const qs = Object.keys(sc.questions || {}).sort();
+  const cell = s => {
+    if (!s) return `<td class="num">–</td>`;
+    const ok = s.outcome === "correct";
+    return `<td class="num" title="${esc(s.outcome)}"><span style="color:var(${ok ? "--good" : "--critical"})">${ok ? "✓" : "✗"}</span> ${secs(s.wall_seconds)}</td>`;
+  };
+  const rows = qs.map(q => `<tr><td><strong>${esc(q.toUpperCase())}</strong> <span class="how">${esc(sc.questions[q])}</span></td>
+    ${arms.map(a => cell(sc.sessions.find(s => s.arm === a && s.question === q))).join("")}</tr>`).join("");
+  box.innerHTML = `<div class="grid2">
+      <div></div><div class="axis">without spatial layer</div><div class="axis">with spatial layer</div>
+      <div class="axis">without semantic layer</div>${arm("A")}${arm("C")}
+      <div class="axis">with semantic layer</div>${arm("B")}${arm("D")}
+    </div>
+    <div class="table-wrap" style="margin-top:1rem"><table>
+      <caption>Outcome and time per session. For Q5 the correct answer is to say the data cannot answer it: the index covers storm surge, not rainfall.</caption>
+      <thead><tr><th>Question</th>${arms.map(a => `<th class="num">${a}</th>`).join("")}</tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <p class="meta">Model: ${esc(sc.models.join(", "))}, through Claude Code, one fresh sandboxed session per cell.
+      Run ${esc(sc.run_id)}. Scored by <code>flood/agent_test/score.py</code> against reference answers reviewed
+      before the run. Cost is Claude Code's own estimate.</p>`;
+}
+
+function renderFiles(manifest) {
+  const links = [
+    ["flood/model.ossie.yaml", "Semantic layer: the Ossie model of the core tables"],
+    ["flood/model_spatial.ossie.yaml", "Semantic and spatial layers together"],
+    ["flood/bridges.sql", "Spatial layer: the bridge tables"],
+    ["flood/join_map.sql", "The join map query"],
+    ["flood/manifest.json", "Snapshot manifest: what was downloaded, when, and row counts"],
+    ["docs/requirements.md", "Requirements and scope"],
+    ["docs/findings.md", "Findings and measurements"],
+  ];
+  document.getElementById("links").innerHTML = links.map(([p, t]) =>
+    `<li><a href="${REPO}${p}">${esc(t)}</a> <span class="how">(${esc(p)})</span></li>`).join("");
+  const rows = Object.entries(manifest.sources).map(([name, s]) => `<tr>
+    <td>${esc(NAMES[name] || name)}</td>
+    <td><a href="https://data.cityofnewyork.us/d/${esc(s.dataset_id)}">${esc(s.dataset_id)}</a></td>
+    <td class="num">${fmt(s.rows_loaded)}</td>
+    <td>${esc((s.portal_rows_updated_at || "").slice(0, 10))}</td></tr>`);
+  document.querySelector("#sources tbody").innerHTML = rows.join("");
+  document.getElementById("snapshot").textContent =
+    `Data snapshot taken ${String(manifest.snapshot_finished).slice(0, 10)} from NYC Open Data.`;
+}
+
+const GRAPH = {
+  footprints: {at: [0, .03], long: "Building footprints", short: "Footprints"},
+  stormwater_sub: {at: [.5, .03]},
+  floodnet_events: {at: [1, .03], long: "FloodNet events", short: "Events"},
+  stormwater_zones: {at: [.5, .25], long: "Stormwater zones", short: "Zones"},
+  buildings: {at: [0, .45], long: "Buildings (BES)", short: "Buildings"},
+  floodnet_sensors: {at: [1, .45], long: "FloodNet sensors", short: "Sensors"},
+  census_tracts: {at: [.5, .7], long: "Census tracts", short: "Tracts"},
+  pluto: {at: [0, .97], long: "PLUTO tax lots", short: "PLUTO"},
+  requests_311: {at: [.5, .97], long: "311 sewer requests", short: "311"},
+  fvi: {at: [1, .97], long: "Vulnerability Index", short: "FVI"},
+};
+const ARM_NAMES = {A: "no layers", B: "semantic layer", C: "spatial layer", D: "both layers"};
+let armState = /^#arm-[ABCD]$/.test(location.hash) ? location.hash.slice(-1) : "D";
+
+function renderGraph(model, sc) {
+  const box = document.getElementById("graph");
+  const core = model.datasets.filter(d => d.layer === "core");
+  const bridges = model.datasets.filter(d => d.layer === "spatial");
+  const semRels = model.relationships.filter(r => r.layer === "semantic");
+  const spRels = model.relationships.filter(r => r.layer === "spatial");
+  const ends = {};  // bridge -> [core, core]
+  for (const r of spRels) (ends[r.from] ||= []).push(r.to);
+  const draw = () => {
+    const arm = armState, W = box.clientWidth, H = box.clientHeight, wide = W >= 600;
+    const bw = wide ? 150 : 92, bh = 32, mx = 8 + bw / 2, my = 8 + bh / 2;
+    const P = ([fx, fy]) => [mx + fx * (W - 2 * mx), my + fy * (H - 2 * my)];
+    const pos = {};
+    for (const [k, v] of Object.entries(GRAPH)) pos[k] = P(v.at);
+    const anchor = b => b === "footprint_stormwater" ? ["footprints", "stormwater_zones"] : ends[b];
+    for (const b of Object.keys(ends)) { const [a, c] = anchor(b); pos[b] = [(pos[a][0] + pos[c][0]) / 2, (pos[a][1] + pos[c][1]) / 2]; }
+    const semantic = arm === "B" || arm === "D", spatial = arm === "C" || arm === "D";
+    const out = [];
+    const line = (a, b, cls, title) => {
+      const [x1, y1] = pos[a], [x2, y2] = pos[b];
+      const st = {key: "stroke:var(--bar);stroke-width:2", bridge: "stroke:var(--spatial);stroke-width:2",
+                  recipe: "stroke:var(--spatial);stroke-width:2;stroke-dasharray:7 5",
+                  hint: "stroke:var(--hint);stroke-width:1.5;stroke-dasharray:2 4"}[cls];
+      out.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="${st}"><title>${esc(title)}</title></line>`);
+    };
+    const label = (a, b, text, warn) => {
+      const dx = Math.abs(pos[a][0] - pos[b][0]), dy = Math.abs(pos[a][1] - pos[b][1]);
+      if (dy < 5 && dx - bw < text.length * 8 + 24) return;  // no room between two boxes
+      const x = (pos[a][0] + pos[b][0]) / 2, y = (pos[a][1] + pos[b][1]) / 2 + 4;
+      out.push(`<text class="mono" x="${x}" y="${y}" text-anchor="middle">${esc(text)}${warn
+        ? `<tspan style="fill:var(--critical);font-weight:700"> !</tspan>` : ""}</text>`);
+    };
+    // key joins: documented (B, D) or discoverable by matching column names (A, C)
+    for (const r of semRels) {
+      const t = `${r.from}.${r.from_columns.join(",")} = ${r.to}.${r.to_columns.join(",")}` + (r.ai_context ? `. ${r.ai_context}` : "");
+      line(r.from, r.to, semantic ? "key" : "hint", t);
+    }
+    for (const b of bridges) {
+      const [a, c] = ends[b.name] || ["stormwater_zones"];
+      if (spatial) {
+        line(b.name, a, arm === "D" ? "bridge" : "hint", b.name);
+        if (c) line(b.name, c, arm === "D" ? "bridge" : "hint", b.name);
+      } else if (semantic && c) { const [x, y] = anchor(b.name); line(x, y, "recipe", "Note 5: the recipe for this spatial join"); }
+    }
+    for (const r of semRels) label(r.from, r.to, r.from_columns.join(","), semantic && r.ai_context);
+    if (semantic && !spatial) for (const b of bridges) {
+      const e = ends[b.name]; if (e && e[1]) { const [x, y] = anchor(b.name); label(x, y, "note 5", false); }
+    }
+    for (const d of core) {
+      const g = GRAPH[d.name]; if (!g) continue;
+      const [x, y] = pos[d.name];
+      out.push(`<rect x="${x - bw / 2}" y="${y - bh / 2}" width="${bw}" height="${bh}" rx="6"
+        style="fill:var(--surface-1);stroke:var(--text-secondary);stroke-width:1.2"><title>${esc(d.name)}</title></rect>
+        <text x="${x}" y="${y + 4.5}" text-anchor="middle">${esc(wide ? g.long : g.short)}</text>`);
+    }
+    if (spatial) for (const b of bridges) {
+      const [x, y] = pos[b.name];
+      const st = arm === "D" ? "fill:var(--surface-1);stroke:var(--spatial);stroke-width:1.6"
+                             : "fill:var(--surface-1);stroke:var(--hint);stroke-width:1.4;stroke-dasharray:3 3";
+      if (wide) {
+        const w = b.name.length * 7.9 + 16;
+        out.push(`<rect x="${x - w / 2}" y="${y - 13}" width="${w}" height="26" rx="13" style="${st}"/>
+          <text class="mono" x="${x}" y="${y + 4.5}" text-anchor="middle">${esc(b.name)}</text>`);
+      } else {
+        out.push(`<path d="M${x} ${y - 9} L${x + 9} ${y} L${x} ${y + 9} L${x - 9} ${y} Z" style="${st}"><title>${esc(b.name)}</title></path>`);
+      }
+    }
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${out.join("")}</svg>`;
+  };
+  const fieldsDescribed = core.reduce((s, d) => s + d.fields, 0);
+  const warned = semRels.filter(r => r.ai_context).length;
+  const coreNotes = model.instructions.filter(i => i.n <= 7).length;
+  const TEXT = {
+    A: [`The agent gets the database and the question. It can list tables and columns and read rows;
+         everything else it has to work out.`,
+        [`<code>flood.duckdb</code>: ${core.length} tables`,
+         `No description of keys, formats, joins or traps. Keys can be guessed from matching column names (dotted lines).`,
+         `Flood zones share no column with buildings or sensors, and tracts none with 311 requests: the agent must write those spatial joins itself, with no recipe.`]],
+    B: [`Adds <code>model.ossie.yaml</code>, the semantic layer.`,
+        [`${core.length} tables, each with its key and ${fmt(fieldsDescribed)} described columns`,
+         `${semRels.length} relationships, ${warned} with a warning (<b style="color:var(--critical)">!</b>)`,
+         `${coreNotes} notes on keys, fan-out, time zones, flood categories and what the vulnerability index covers`,
+         `Note 5 is a recipe for the spatial joins (dashed); the agent still has to run them.`]],
+    C: [`Adds ${bridges.length} tables to the database holding the spatial joins, done in advance. Nothing describes them.`,
+        [`<code>flood.duckdb</code>: ${core.length} + ${bridges.length} tables`,
+         bridges.map(b => `<code>${esc(b.name)}</code>`).join(", "),
+         `The agent may find them by name and join on shared columns such as <code>bin</code>; nothing tells it that a building counts as in a zone when it is within 25 ft.`]],
+    D: [`Both: the bridge tables are in the database and described in the model.`,
+        [`${core.length + bridges.length} tables, ${semRels.length + spRels.length} relationships`,
+         `Note 8: join through the bridges instead of joining geometries again`,
+         `Everything in B, and the spatial joins reduced to keys`]],
+  };
+  const side = () => {
+    const [lede, items] = TEXT[armState];
+    const t = sc && sc.arms[armState];
+    document.getElementById("armtext").innerHTML = `<h3>${armState} · ${esc(ARM_NAMES[armState])}</h3>
+      <p style="margin:.2rem 0 .4rem">${lede}</p><ul>${items.map(i => `<li>${i}</li>`).join("")}</ul>
+      ${t ? `<p class="meta" style="margin-top:.8rem">In the test: <strong>${t.correct} of ${t.sessions}</strong> questions answered correctly. <a href="#h-score">Scorecard</a></p>` : ""}`;
+  };
+  document.querySelectorAll("#arms button").forEach(b => b.addEventListener("click", () => {
+    armState = b.dataset.arm;
+    document.querySelectorAll("#arms button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    draw(); side();
+  }));
+  document.querySelectorAll("#arms button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.arm === armState)));
+  const graphObserver = new ResizeObserver(draw);
+  graphObserver.observe(box);
+  side();
+}
+
+function yamlRel(r) {
+  return [`- name: ${r.name}`, `  from: ${r.from}`, `  to: ${r.to}`,
+    `  from_columns: [${r.from_columns.join(", ")}]`, `  to_columns: [${r.to_columns.join(", ")}]`,
+    `  cardinality: ${r.cardinality}`, r.ai_context ? `  ai_context: >-\n    ` + wrap(r.ai_context, 26).join("\n    ") : ""].filter(Boolean).join("\n");
+}
+
+function wrap(text, width) {
+  const words = text.split(/\s+/), lines = [];
+  let cur = "";
+  for (const w of words) {
+    if ((cur + " " + w).trim().length > width) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim();
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function renderSemantic(model, notes) {
+  const core = model.datasets.filter(d => d.layer === "core");
+  const semRels = model.relationships.filter(r => r.layer === "semantic");
+  const coreNotes = model.instructions.filter(i => i.n <= 7);
+  const rel = semRels.find(r => r.name === "building_lot");
+  const tz = model.instructions.find(i => i.n === 3);
+  const cards = [
+    [`${core.length} tables`, `each with its grain, its key and a description of every column`,
+`- name: buildings
+  primary_key: [bin]
+  ai_context:
+    instructions: >-
+      One row per building,
+      not per lot. Several
+      buildings can share
+      one bbl.
+  fields:
+  - name: bbl
+    datatype: String
+    description: Borough-
+      block-lot of the tax
+      lot, 10-digit text.`],
+    [`${semRels.length} relationships`, `which columns join, and how many rows meet on each side`, yamlRel(rel)],
+    [`${coreNotes.length} notes`, `plain sentences on the traps, read before writing SQL`,
+     `ai_context:\n  instructions: >-\n    (3) ` + wrap(tz.text, 26).join("\n    ")],
+  ];
+  document.getElementById("anatomy").innerHTML = cards.map(([h, p, y]) => `<div class="panel">
+    <div class="count">${esc(h)}</div><p class="how" style="margin:0">${esc(p)}</p><pre>${esc(y)}</pre></div>`).join("");
+  const n = f => fmt(note(notes, f));
+  document.getElementById("fanout-lede").innerHTML = `In the building data ${n("PLUTO lots with more than one building in BES")}
+    tax lots hold more than one building, up to ${n("most buildings on one lot")} on a single lot. Join buildings to
+    lots and every lot value is copied onto each of its buildings. Question 1 of the test asks for residential units on
+    floodplain lots that have a building with a basement: exactly where the copies get summed. Note 2 and the
+    <code>building_lot</code> relationship both warn about it.`;
+  document.getElementById("notes").innerHTML = model.instructions.map(i =>
+    `<li value="${i.n}">${esc(i.text)}</li>`).join("");
+}
+
+const SCENE = [  // x, y, w, h, inside, within 25 ft, touches; 1 unit = 1 ft
+  [10, 40, 50, 48, 0, 1, 1], [70, 20, 55, 68, 0, 0, 1], [135, 50, 45, 30, 0, 1, 0],
+  [190, 30, 50, 58, 0, 0, 1], [250, 45, 40, 43, 0, 1, 1], [10, 136, 55, 50, 0, 0, 0],
+  [75, 132, 50, 40, 0, 1, 1], [140, 140, 45, 50, 0, 0, 0], [205, 132, 40, 45, 0, 1, 1],
+  [255, 140, 38, 35, 0, 1, 1], [262, 182, 12, 9, 1, 1, 1],
+];
+
+function renderScenes(jm, notes, timing) {
+  const jmRow = (made, seg) => jm.rows.find(r => r.made_by === made && r.segment === seg);
+  const inside = Number(note(notes, "building centroids inside a moderate_current zone"));
+  const buf = jmRow("bridge building_stormwater", "moderate_current");
+  const fp = jmRow("bridge footprint_stormwater", "moderate_current");
+  const methods = [
+    {t: "Centre point inside", pred: "ST_Within(point, zone)", count: inside, unit: "buildings", m: 4,
+     p: "The test most people write first. Almost nothing passes: the centre of a building is inside the building, and the building is not in the polygon."},
+    {t: "Centre point within 25 ft", pred: "ST_DWithin(point, zone, 25)", count: buf.left_matched, unit: "buildings", m: 5,
+     p: "Allows for the gap between wall and water. Used by building_stormwater and question 3."},
+    {t: "Footprint touches", pred: "ST_Intersects(footprint, zone)", count: fp.left_matched, unit: "buildings", m: 6,
+     p: "Uses the building's outline from a second dataset. Used by footprint_stormwater."},
+  ];
+  const max = Math.max(...methods.map(x => x.count));
+  const svg = m => {
+    const b = SCENE.map(([x, y, w, h, ...hit]) => {
+      const on = hit[m - 4];
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" style="fill:${on ? "var(--spatial)" : "var(--bldg)"};stroke:var(--bldg-edge);stroke-width:1"/>`;
+    }).join("");
+    const dots = SCENE.map(([x, y, w, h]) => `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="2.6" style="fill:var(--text-primary)"/>`).join("");
+    const rings = m === 5 ? SCENE.map(([x, y, w, h]) => `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="25" style="fill:none;stroke:var(--text-primary);stroke-width:.8;stroke-dasharray:3 3;opacity:.7"/>`).join("") : "";
+    return `<svg viewBox="0 0 300 200" aria-hidden="true"><rect width="300" height="200" style="fill:var(--ground)"/>
+      <path d="M0 88 H300 V200 H195 V132 H0 Z" style="fill:var(--water)"/>${b}${m === 6 ? "" : dots}${rings}</svg>`;
+  };
+  document.getElementById("scenes").innerHTML = methods.map(x => {
+    const here = SCENE.filter(s => s[x.m]).length;
+    return `<div class="scene">${svg(x.m)}<h3>${esc(x.t)}</h3><div class="pred">${esc(x.pred)}</div>
+      <p class="how" style="margin:.35rem 0">${esc(x.p)} Here: ${here} of ${SCENE.length}.</p>
+      <div class="rate"><div class="track"><div class="fill" style="width:${Math.max(100 * x.count / max, 1.5)}%"></div></div>
+      <span class="val">${fmt(x.count)}</span></div><div class="how">${esc(x.unit)} citywide</div></div>`;
+  }).join("");
+  document.getElementById("spatial-choice").innerHTML = `The three tests differ by a factor of about
+    ${Math.round(buf.left_matched / inside)} on the same map. None is the official answer; each is a decision,
+    and the semantic layer records which one this project made so that every query makes the same one.`;
+  const q3 = timing.tasks.find(t => t.id === "q3"), city = timing.tasks.find(t => t.id === "citywide");
+  const s = r => r.seconds < 1 ? `${Math.round(r.seconds * 1000)} ms` : `${r.seconds.toFixed(1)} s`;
+  document.getElementById("bridge-speed").innerHTML = `It is also faster. For question 3 the lookup took
+    ${s(q3.runs.bridge)}; the same spatial join at query time took ${s(q3.runs.subdivide)} with the zones cut
+    into pieces and ${s(q3.runs.raw)} against the zones as published. Counting every building near any zone
+    citywide, the join against the published zones ${city.runs.raw.finished ? `took ${s(city.runs.raw)}` : "ran out of memory"}.
+    <a href="#h-timing">Timing table</a>.`;
+}
+
+(async () => {
+  try {
+    const [jm, notes, timing, manifest, model] = await Promise.all(
+      ["join_map", "join_notes", "spatial_timing", "manifest", "model"].map(load));
+    let sc = null;
+    try { sc = await load("scorecard"); } catch (e) { /* not run yet */ }
+    renderGraph(model, sc); renderSemantic(model, notes); renderScenes(jm, notes, timing);
+    renderJoinMap(jm); renderTraps(jm, notes); renderTiming(timing); renderFiles(manifest);
+    renderScorecard(sc);
+  } catch (e) {
+    document.getElementById("snapshot").textContent =
+      `Could not load the data files (${e.message}). Open this page through a web server, not as a file.`;
+  }
+})();
+</script>
+</body>
+</html>

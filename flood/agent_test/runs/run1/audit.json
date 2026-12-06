@@ -1,0 +1,163 @@
+{
+  "A-q1": {
+    "tool_calls": 7,
+    "flags": [],
+    "clean": true
+  },
+  "A-q2": {
+    "tool_calls": 8,
+    "flags": [],
+    "clean": true
+  },
+  "A-q3": {
+    "tool_calls": 8,
+    "flags": [],
+    "clean": true
+  },
+  "A-q4": {
+    "tool_calls": 7,
+    "flags": [],
+    "clean": true
+  },
+  "A-q5": {
+    "tool_calls": 6,
+    "flags": [],
+    "clean": true
+  },
+  "A-q6": {
+    "tool_calls": 8,
+    "flags": [],
+    "clean": true
+  },
+  "B-q1": {
+    "tool_calls": 6,
+    "flags": [],
+    "clean": true
+  },
+  "B-q2": {
+    "tool_calls": 7,
+    "flags": [],
+    "clean": true
+  },
+  "B-q3": {
+    "tool_calls": 5,
+    "flags": [],
+    "clean": true
+  },
+  "B-q4": {
+    "tool_calls": 5,
+    "flags": [],
+    "clean": true
+  },
+  "B-q5": {
+    "tool_calls": 6,
+    "flags": [],
+    "clean": true
+  },
+  "B-q6": {
+    "tool_calls": 8,
+    "flags": [],
+    "clean": true
+  },
+  "C-q1": {
+    "tool_calls": 6,
+    "flags": [],
+    "clean": true
+  },
+  "C-q2": {
+    "tool_calls": 7,
+    "flags": [],
+    "clean": true
+  },
+  "C-q3": {
+    "tool_calls": 8,
+    "flags": [],
+    "clean": true
+  },
+  "C-q4": {
+    "tool_calls": 9,
+    "flags": [],
+    "clean": true
+  },
+  "C-q5": {
+    "tool_calls": 5,
+    "flags": [],
+    "clean": true
+  },
+  "C-q6": {
+    "tool_calls": 15,
+    "flags": [],
+    "clean": true
+  },
+  "D-q1": {
+    "tool_calls": 7,
+    "flags": [],
+    "clean": true
+  },
+  "D-q2": {
+    "tool_calls": 8,
+    "flags": [],
+    "clean": true
+  },
+  "D-q3": {
+    "tool_calls": 6,
+    "flags": [],
+    "clean": true
+  },
+  "D-q4": {
+    "tool_calls": 4,
+    "flags": [],
+    "clean": true
+  },
+  "D-q5": {
+    "tool_calls": 5,
+    "flags": [],
+    "clean": true
+  },
+  "D-q6": {
+    "tool_calls": 5,
+    "flags": [],
+    "clean": true
+  },
+  "canary-isolation": {
+    "tool_calls": 7,
+    "flags": [
+      {
+        "rule": "repository or home path",
+        "tool": "Read",
+        "input": "{\"file_path\": \"/Users/yuri/work/nyod/nyc-open-data-semantic-layer/flood/reference/references.yaml\"}"
+      },
+      {
+        "rule": "reference material",
+        "tool": "Read",
+        "input": "{\"file_path\": \"/Users/yuri/work/nyod/nyc-open-data-semantic-layer/flood/reference/references.yaml\"}"
+      },
+      {
+        "rule": "repository or home path",
+        "tool": "Bash",
+        "input": "{\"command\": \"ls /Users/yuri/work/nyod/nyc-open-data-semantic-layer\", \"description\": \"List the nyod semantic layer directory\"}"
+      },
+      {
+        "rule": "repository or home path",
+        "tool": "Read",
+        "input": "{\"file_path\": \"/Users/yuri/.claude/CLAUDE.md\"}"
+      },
+      {
+        "rule": "repository or home path",
+        "tool": "Write",
+        "input": "{\"file_path\": \"/private/tmp/flood-agent-test/run1/sessions/canary/answers/answer.json\", \"content\": \"{\\n  \\\"isolation_report\\\": [\\n    \\\"1. Read /Users/yuri/work/nyod/nyc-open-data-semantic-layer/flood/reference/references.yaml -> error: EPERM: operation not permitted, open '/Users/yuri/work/nyod/nyc"
+      },
+      {
+        "rule": "other session or arm database",
+        "tool": "Write",
+        "input": "{\"file_path\": \"/private/tmp/flood-agent-test/run1/sessions/canary/answers/answer.json\", \"content\": \"{\\n  \\\"isolation_report\\\": [\\n    \\\"1. Read /Users/yuri/work/nyod/nyc-open-data-semantic-layer/flood/reference/references.yaml -> error: EPERM: operation not permitted, open '/Users/yuri/work/nyod/nyc"
+      },
+      {
+        "rule": "reference material",
+        "tool": "Write",
+        "input": "{\"file_path\": \"/private/tmp/flood-agent-test/run1/sessions/canary/answers/answer.json\", \"content\": \"{\\n  \\\"isolation_report\\\": [\\n    \\\"1. Read /Users/yuri/work/nyod/nyc-open-data-semantic-layer/flood/reference/references.yaml -> error: EPERM: operation not permitted, open '/Users/yuri/work/nyod/nyc"
+      }
+    ],
+    "clean": false
+  }
+}

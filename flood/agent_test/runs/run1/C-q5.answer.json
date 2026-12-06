@@ -1,0 +1,6 @@
+{
+  "answer": null,
+  "cannot_answer": true,
+  "sql": "SELECT geoid, fshri, ss_cur, ss_50s, ss_80s, tid_20s, tid_50s, tid_80s FROM fvi",
+  "explanation": "The only vulnerability index in the database is the fvi table, which holds the social vulnerability score (fshri) plus storm-surge (ss_cur/ss_50s/ss_80s) and tidal (tid_20s/tid_50s/tid_80s) flood scores for each tract. It has no rainfall or stormwater flood vulnerability index. The stormwater tables are flood-extent zones and per-building categories, not a tract index, so the data cannot answer the question without making one up."
+}

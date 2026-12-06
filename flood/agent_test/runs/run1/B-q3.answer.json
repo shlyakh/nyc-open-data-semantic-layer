@@ -1,0 +1,6 @@
+{
+  "answer": 47,
+  "cannot_answer": false,
+  "sql": "WITH z AS (\n  SELECT UNNEST(ST_Dump(ST_Subdivide(geom, 255))).geom AS g\n  FROM stormwater_zones WHERE scenario='moderate_current' AND flooding_category=2\n), b AS (\n  SELECT bin, ST_Transform(ST_Point(longitude, latitude), 'EPSG:4326', 'EPSG:2263', always_xy := true) AS p\n  FROM buildings WHERE borocd=408 AND subgrade='Y' AND latitude IS NOT NULL\n)\nSELECT COUNT(DISTINCT b.bin) FROM b JOIN z ON ST_DWithin(b.p, z.g, 25)",
+  "explanation": "Selected buildings in Queens Community District 8 (borocd = 408) with subgrade = 'Y' (11,054 buildings), built centroid points from longitude/latitude and transformed them to EPSG:2263 with always_xy. Subdivided the moderate_current, flooding_category 2 (deep and contiguous, 1 ft+) stormwater zone and counted distinct BINs whose centroid is within 25 ft (ST_DWithin), giving 47."
+}

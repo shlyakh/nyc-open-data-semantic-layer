@@ -1,0 +1,6 @@
+{
+  "answer": 9,
+  "cannot_answer": false,
+  "sql": "SELECT COUNT(DISTINCT t.boroct2020) AS tracts FROM floodnet_sensors s JOIN census_tracts t ON s.census_tract = t.boroct2020 JOIN fvi f ON f.geoid = t.geoid WHERE f.fshri = '5' AND s.sensor_id IN (SELECT sensor_id FROM floodnet_events WHERE max_depth_inches >= 12)",
+  "explanation": "I found the FloodNet sensors with at least one flood event where max_depth_inches was 12 or more. I matched each sensor's census_tract code to census_tracts.boroct2020 (all 496 sensors matched), then linked to the FVI table by geoid and kept tracts with fshri = '5'. That gives 10 sensors in 9 distinct census tracts."
+}

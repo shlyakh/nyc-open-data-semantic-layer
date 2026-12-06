@@ -1,0 +1,6 @@
+{
+  "answer": {"boroct2020": "4001903", "requests": 59},
+  "cannot_answer": false,
+  "sql": "SELECT rt.boroct2020, COUNT(DISTINCT r.unique_key) AS n FROM requests_311 r JOIN request_tract rt USING (unique_key) WHERE r.descriptor IN ('Street Flooding (SJ)', 'Flooding on Street') AND r.created_date >= TIMESTAMP '2026-01-01' AND r.created_date < TIMESTAMP '2026-12-01' GROUP BY 1 ORDER BY n DESC LIMIT 1",
+  "explanation": "Street flooding requests were taken under both codings ('Street Flooding (SJ)' under Sewer and 'Flooding on Street' under Sewer Maintenance), filtered to created_date (already New York local time) from 2026-01-01 up to but not including 2026-12-01. Each request was assigned to its 2020 tract via the request_tract point-in-polygon bridge and distinct requests counted per tract; tract 4001903 (Queens) led with 59, ahead of 4062000 with 49."
+}

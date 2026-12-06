@@ -1,0 +1,814 @@
+# Apache Ossie semantic model for the NYC flood datasets: the semantic layer.
+# Specification version 0.3.0.dev0, commit 97fdc0b1b360e52ae1807539543fd93cc96a2065.
+# Core tables only. flood/build_models.py adds flood/spatial_layer.part.yaml to it and writes
+# flood/model_spatial.ossie.yaml. Check both: uv run python flood/model_check.py
+
+version: 0.3.0.dev0
+name: nyc_flood
+description: >-
+  NYC Open Data flood datasets in one DuckDB database (data/flood.duckdb, catalog "flood"): building
+  elevation and basements, PLUTO tax lots, FloodNet street-flood sensors and events, the Flood Vulnerability
+  Index, 2020 census tracts, 311 sewer requests, and the city's stormwater flood maps.
+ai_context:
+  instructions: >-
+    Read this before writing SQL against these tables. (1) Keys: BBL (tax lot) is 10-digit text and
+    BIN (building) is 7-digit text in every table. A census tract appears in two encodings: a 7-character
+    borough-plus-tract code (boroct2020, bct2020, census_tract) and an 11-digit Census GEOID (geoid).
+    The census_tracts table holds both and is the crosswalk between them. (2) Fan-out: a PLUTO lot
+    can hold many buildings. After joining buildings to pluto, do not sum or average a lot-level PLUTO
+    value across the joined rows; count distinct lots instead, or aggregate PLUTO first. (3) Time
+    zones: FloodNet times are stored as timestamps with time zone (UTC instants). 311 times are New
+    York local time without a zone. To compare them by calendar day, convert FloodNet times to America/New_York
+    first. (4) Flood depth categories: stormwater flooding_category 1 is nuisance flooding (4 inches
+    to under 1 foot), 2 is deep and contiguous flooding (1 foot and over), 3 is future high tides
+    and appears only in the sea level rise scenarios. FloodNet's duration_above_4_inches_mins and
+    duration_above_12_inches_mins use the same 4-inch and 12-inch thresholds. (5) Spatial joins: stormwater
+    zones and census tracts share no key with the point tables. Point tables give WGS84 latitude and
+    longitude; build ST_Point(longitude, latitude). Stormwater zones are in EPSG:2263 (feet): transform
+    points with ST_Transform(p, 'EPSG:4326', 'EPSG:2263', always_xy := true), since without always_xy
+    DuckDB reads EPSG:4326 as latitude, longitude. The zones are a few huge multipolygons: cut them
+    with UNNEST(ST_Dump(ST_Subdivide(geom, 255))).geom before a point join, and take DISTINCT keys
+    afterwards. The flood maps leave building footprints out of their polygons, so a building centroid
+    is almost never inside a zone: this project counts a building as in a zone when its centroid is
+    within 25 ft of it (ST_DWithin in EPSG:2263), or, using the footprints table, when its footprint
+    touches it. Census tracts are EPSG:4326, so a 311 point joins them without a transform. (6) The
+    Flood Vulnerability Index covers storm surge and tidal flooding only; it has no rainfall or stormwater
+    index. Its fshri column is a social vulnerability quintile that applies to any flood type. If
+    a question needs a measure that is not in these tables, say so instead of substituting a different
+    one. (7) A FloodNet sensor measures street flooding at one point. No event at a sensor does not
+    mean no flooding nearby, and sensors with a date_removed are no longer recording.
+  synonyms:
+  - NYC Open Data
+  - flooding
+  - stormwater
+  - cloudburst
+  - storm surge
+datasets:
+- name: buildings
+  source: flood.main.buildings
+  description: >-
+    Building Elevation and Subgrade (BES), dataset bsin-59hv. One row per building footprint centroid,
+    with ground and first-floor elevation and whether the building has a basement or cellar (subgrade).
+    Carries pre-joined community district and 2020 tract.
+  primary_key:
+  - bin
+  ai_context:
+    instructions: >-
+      One row per building, not per lot. Several buildings can share one bbl. bbl and pluto_bbl hold
+      the same lot in this snapshot. Use boroct2020 to reach census_tracts.
+    synonyms:
+    - BES
+    - building elevation
+    - basements
+    - cellars
+  fields:
+  - name: bin
+    expression:
+      sql: bin
+    datatype: String
+    description: Building Identification Number, 7-digit text. First digit is the borough.
+  - name: bbl
+    expression:
+      sql: bbl
+    datatype: String
+    description: Borough-block-lot of the tax lot the building stands on, 10-digit text.
+  - name: pluto_bbl
+    expression:
+      sql: pluto_bbl
+    datatype: String
+    description: Tax lot as matched to PLUTO by the publisher, 10-digit text.
+  - name: borough
+    expression:
+      sql: borough
+    datatype: Integer
+    description: Borough code, 1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island.
+  - name: block
+    expression:
+      sql: block
+    datatype: Integer
+    description: Tax block.
+  - name: lot
+    expression:
+      sql: lot
+    datatype: Integer
+    description: Tax lot.
+  - name: address
+    expression:
+      sql: address
+    datatype: String
+    description: Street address.
+  - name: z_grade
+    expression:
+      sql: z_grade
+    datatype: Float
+    description: Ground elevation at the building, feet above NAVD88.
+  - name: z_floor
+    expression:
+      sql: z_floor
+    datatype: Float
+    description: First floor elevation, feet above NAVD88.
+  - name: subgrade
+    expression:
+      sql: subgrade
+    datatype: String
+    description: Y if the building has a subgrade space (basement or cellar), N if not.
+    ai_context:
+      synonyms:
+      - basement
+      - cellar
+      - below-grade space
+  - name: latitude
+    expression:
+      sql: latitude
+    datatype: Float
+    description: Latitude of the building centroid, WGS84.
+  - name: longitude
+    expression:
+      sql: longitude
+    datatype: Float
+    description: Longitude of the building centroid, WGS84.
+  - name: council
+    expression:
+      sql: council
+    datatype: Integer
+    description: City Council district.
+  - name: borocd
+    expression:
+      sql: borocd
+    datatype: Integer
+    description: >-
+      Community district as a 3-digit number, borough digit then district, such as 414 for Queens
+      Community District 14.
+  - name: boroct2020
+    expression:
+      sql: boroct2020
+    datatype: String
+    description: 2020 census tract, 7-character borough-plus-tract code.
+  - name: nta2020
+    expression:
+      sql: nta2020
+    datatype: String
+    description: 2020 Neighborhood Tabulation Area code.
+  - name: cdta2020
+    expression:
+      sql: cdta2020
+    datatype: String
+    description: 2020 Community District Tabulation Area code.
+- name: pluto
+  source: flood.main.pluto
+  description: PLUTO tax lots, dataset 64uk-42ks, version 26v3, selected columns. One row per tax
+    lot.
+  primary_key:
+  - bbl
+  ai_context:
+    instructions: >-
+      Lot-level values (unitsres, numbldgs, the floodplain flags) belong to the lot. Joining buildings
+      to pluto repeats them once per building: count or sum them on pluto alone, or over distinct
+      bbl.
+    synonyms:
+    - tax lots
+    - parcels
+    - MapPLUTO
+  fields:
+  - name: bbl
+    expression:
+      sql: bbl
+    datatype: String
+    description: Borough-block-lot, 10-digit text.
+  - name: borocode
+    expression:
+      sql: borocode
+    datatype: Integer
+    description: Borough code, 1 to 5.
+  - name: cd
+    expression:
+      sql: cd
+    datatype: Integer
+    description: Community district, 3-digit number as in buildings.borocd.
+  - name: bct2020
+    expression:
+      sql: bct2020
+    datatype: String
+    description: 2020 census tract, 7-character borough-plus-tract code.
+  - name: bldgclass
+    expression:
+      sql: bldgclass
+    datatype: String
+    description: Building class code of the lot's main building.
+  - name: landuse
+    expression:
+      sql: landuse
+    datatype: Integer
+    description: Land use category, 1 to 11 (1 one- and two-family buildings, 11 vacant land).
+  - name: numbldgs
+    expression:
+      sql: numbldgs
+    datatype: Integer
+    description: Number of buildings on the lot.
+  - name: unitsres
+    expression:
+      sql: unitsres
+    datatype: Integer
+    description: Residential units on the lot.
+  - name: yearbuilt
+    expression:
+      sql: yearbuilt
+    datatype: Integer
+    description: Year the main building was built; 0 when unknown.
+  - name: bsmtcode
+    expression:
+      sql: bsmtcode
+    datatype: Integer
+    description: Basement type and grade code of the lot's main building.
+  - name: firm07_flag
+    expression:
+      sql: firm07_flag
+    datatype: Integer
+    description: >-
+      1 if the lot is in the 1% annual chance floodplain of FEMA's 2007 Flood Insurance Rate Map.
+  - name: pfirm15_flag
+    expression:
+      sql: pfirm15_flag
+    datatype: Integer
+    description: >-
+      1 if the lot is in the 1% annual chance floodplain of FEMA's 2015 Preliminary Flood Insurance
+      Rate Map.
+    ai_context:
+      synonyms:
+      - 2015 preliminary floodplain
+      - PFIRM
+      - FEMA floodplain
+  - name: latitude
+    expression:
+      sql: latitude
+    datatype: Float
+    description: Latitude of the lot, WGS84.
+  - name: longitude
+    expression:
+      sql: longitude
+    datatype: Float
+    description: Longitude of the lot, WGS84.
+- name: footprints
+  source: flood.main.footprints
+  description: 'Building footprints (dataset 5zhs-2jue, layer BUILDING): one row per footprint polygon.'
+  primary_key:
+  - doitt_id
+  ai_context:
+    instructions: >-
+      Joins to buildings on bin. A few footprints share a BIN, including placeholder BINs such as
+      3000000; count distinct bin. Geometry is EPSG:4326.
+  fields:
+  - name: bin
+    expression:
+      sql: bin
+    datatype: String
+    description: Building Identification Number, 7-digit text.
+  - name: base_bbl
+    expression:
+      sql: base_bbl
+    datatype: String
+    description: Tax lot of the building, 10-digit text.
+  - name: mappluto_bbl
+    expression:
+      sql: mappluto_bbl
+    datatype: String
+    description: Tax lot as in MapPLUTO (condominium billing lot where one applies), 10-digit text.
+  - name: doitt_id
+    expression:
+      sql: doitt_id
+    datatype: Integer
+    description: Footprint identifier.
+  - name: construction_year
+    expression:
+      sql: construction_year
+    datatype: Integer
+    description: Year built.
+  - name: height_roof
+    expression:
+      sql: height_roof
+    datatype: Float
+    description: Roof height above ground, feet.
+  - name: ground_elevation
+    expression:
+      sql: ground_elevation
+    datatype: Float
+    description: Lowest ground elevation at the footprint, feet.
+  - name: feature_code
+    expression:
+      sql: feature_code
+    datatype: Integer
+    description: Footprint type code.
+  - name: last_status_type
+    expression:
+      sql: last_status_type
+    datatype: String
+    description: Last edit status.
+  - name: geom
+    expression:
+      sql: geom
+    datatype: Opaque
+    description: Footprint polygon, EPSG:4326.
+- name: floodnet_events
+  source: flood.main.floodnet_events
+  description: >-
+    FloodNet street flooding events, dataset aq7i-eu5q. One row per flood event measured by one sensor.
+  ai_context:
+    instructions: >-
+      Times are UTC instants. Convert to America/New_York before taking a calendar date. max_depth_inches
+      is the peak depth of the event.
+  fields:
+  - name: sensor_id
+    expression:
+      sql: sensor_id
+    datatype: String
+    description: Sensor that measured the event.
+  - name: sensor_name
+    expression:
+      sql: sensor_name
+    datatype: String
+    description: Sensor name.
+  - name: flood_start_time
+    expression:
+      sql: flood_start_time
+    datatype: DateTimeTz
+    description: When water began to accumulate under the sensor, as a UTC instant.
+    dimension:
+      is_time: true
+  - name: flood_end_time
+    expression:
+      sql: flood_end_time
+    datatype: DateTimeTz
+    description: When the event ended, as a UTC instant.
+  - name: max_depth_inches
+    expression:
+      sql: max_depth_inches
+    datatype: Float
+    description: Peak flood depth during the event, inches.
+  - name: onset_time_mins
+    expression:
+      sql: onset_time_mins
+    datatype: Float
+    description: Minutes from start to peak depth.
+  - name: drain_time_mins
+    expression:
+      sql: drain_time_mins
+    datatype: Float
+    description: Minutes from peak depth to end.
+  - name: duration_mins
+    expression:
+      sql: duration_mins
+    datatype: Float
+    description: Event length, minutes.
+  - name: duration_above_4_inches_mins
+    expression:
+      sql: duration_above_4_inches_mins
+    datatype: Float
+    description: Minutes with depth above 4 inches, the nuisance-flooding threshold.
+  - name: duration_above_12_inches_mins
+    expression:
+      sql: duration_above_12_inches_mins
+    datatype: Float
+    description: Minutes with depth above 12 inches, the deep-flooding threshold.
+  - name: duration_above_24_inches_mins
+    expression:
+      sql: duration_above_24_inches_mins
+    datatype: Float
+    description: Minutes with depth above 24 inches.
+- name: floodnet_sensors
+  source: flood.main.floodnet_sensors
+  description: FloodNet sensor deployments, dataset kb2e-tjy3. One row per sensor.
+  primary_key:
+  - sensor_id
+  ai_context:
+    instructions: >-
+      census_tract is the 7-character borough-plus-tract code; it joins to census_tracts.boroct2020,
+      not to the 11-digit geoid. community_board is a 3-digit number like buildings.borocd.
+  fields:
+  - name: sensor_id
+    expression:
+      sql: sensor_id
+    datatype: String
+    description: Sensor identifier.
+  - name: sensor_name
+    expression:
+      sql: sensor_name
+    datatype: String
+    description: Sensor name.
+  - name: date_installed
+    expression:
+      sql: date_installed
+    datatype: DateTime
+    description: Installation date.
+  - name: date_removed
+    expression:
+      sql: date_removed
+    datatype: DateTime
+    description: Removal date; null while the sensor is deployed.
+  - name: tidally_influenced
+    expression:
+      sql: tidally_influenced
+    datatype: String
+    description: Whether the location is influenced by tides.
+  - name: street_name
+    expression:
+      sql: street_name
+    datatype: String
+    description: Street of the sensor.
+  - name: borough
+    expression:
+      sql: borough
+    datatype: String
+    description: Borough name.
+  - name: zipcode
+    expression:
+      sql: zipcode
+    datatype: String
+    description: ZIP code.
+  - name: community_board
+    expression:
+      sql: community_board
+    datatype: Integer
+    description: Community district, 3-digit number such as 414.
+  - name: council_district
+    expression:
+      sql: council_district
+    datatype: String
+    description: >-
+      Despite the name, a community district code such as QN14 (Queens Community District 14), not
+      a City Council district. Same district as community_board.
+  - name: census_tract
+    expression:
+      sql: census_tract
+    datatype: String
+    description: 2020 census tract, 7-character borough-plus-tract code.
+  - name: nta
+    expression:
+      sql: nta
+    datatype: String
+    description: Neighborhood Tabulation Area.
+  - name: latitude
+    expression:
+      sql: latitude
+    datatype: Float
+    description: Latitude, WGS84.
+  - name: longitude
+    expression:
+      sql: longitude
+    datatype: Float
+    description: Longitude, WGS84.
+  - name: lowest_point_height_delta_inches
+    expression:
+      sql: lowest_point_height_delta_inches
+    datatype: Float
+    description: Height of the sensor's reference point above the lowest nearby point, inches.
+- name: fvi
+  source: flood.main.fvi
+  description: >-
+    New York City's Flood Vulnerability Index, dataset mrjc-v9pm. One row per census tract that has
+    an index; some tracts have none.
+  primary_key:
+  - geoid
+  ai_context:
+    instructions: >-
+      Storm surge (ss_*) and tidal (tid_*) indices only. There is no rainfall or stormwater index.
+      fshri is a social vulnerability quintile stored as text '1' to '5' (5 most vulnerable); cast
+      it before arithmetic, and prefer counting tracts per quintile to averaging it. Joins to census_tracts
+      on the 11-digit geoid.
+    synonyms:
+    - FVI
+    - flood vulnerability
+    - social vulnerability
+  fields:
+  - name: geoid
+    expression:
+      sql: geoid
+    datatype: String
+    description: 11-digit Census GEOID of the tract.
+  - name: fshri
+    expression:
+      sql: fshri
+    datatype: String
+    description: Social vulnerability quintile, '1' (least) to '5' (most). Not flood specific.
+  - name: ss_cur
+    expression:
+      sql: ss_cur
+    datatype: String
+    description: Storm surge vulnerability, current sea level.
+  - name: ss_50s
+    expression:
+      sql: ss_50s
+    datatype: String
+    description: Storm surge vulnerability, 2050s sea level.
+  - name: ss_80s
+    expression:
+      sql: ss_80s
+    datatype: String
+    description: Storm surge vulnerability, 2080s sea level.
+  - name: tid_20s
+    expression:
+      sql: tid_20s
+    datatype: String
+    description: Tidal flooding vulnerability, 2020s.
+  - name: tid_50s
+    expression:
+      sql: tid_50s
+    datatype: String
+    description: Tidal flooding vulnerability, 2050s.
+  - name: tid_80s
+    expression:
+      sql: tid_80s
+    datatype: String
+    description: Tidal flooding vulnerability, 2080s.
+- name: census_tracts
+  source: flood.main.census_tracts
+  description: 2020 census tracts, dataset 63ge-mke6. One row per tract, with its boundary.
+  primary_key:
+  - boroct2020
+  unique_keys:
+  - - geoid
+  ai_context:
+    instructions: >-
+      The crosswalk between the two tract encodings: boroct2020 (7 characters) and geoid (11 digits).
+      Boundaries are clipped to the shoreline.
+  fields:
+  - name: boroct2020
+    expression:
+      sql: boroct2020
+    datatype: String
+    description: Borough code plus 6-digit tract number, 7 characters.
+  - name: geoid
+    expression:
+      sql: geoid
+    datatype: String
+    description: 11-digit Census GEOID (state, county, tract).
+  - name: ctlabel
+    expression:
+      sql: ctlabel
+    datatype: String
+    description: Tract label as printed on maps, such as 208.05.
+  - name: borocode
+    expression:
+      sql: borocode
+    datatype: String
+    description: Borough code, 1 to 5.
+  - name: boroname
+    expression:
+      sql: boroname
+    datatype: String
+    description: Borough name.
+  - name: ct2020
+    expression:
+      sql: ct2020
+    datatype: String
+    description: 6-digit tract number within the county.
+  - name: ntaname
+    expression:
+      sql: ntaname
+    datatype: String
+    description: Neighborhood Tabulation Area name.
+  - name: nta2020
+    expression:
+      sql: nta2020
+    datatype: String
+    description: Neighborhood Tabulation Area code.
+  - name: cdta2020
+    expression:
+      sql: cdta2020
+    datatype: String
+    description: Community District Tabulation Area code.
+  - name: cdtaname
+    expression:
+      sql: cdtaname
+    datatype: String
+    description: Community District Tabulation Area name.
+  - name: cdeligibil
+    expression:
+      sql: cdeligibil
+    datatype: String
+    description: Community development eligibility.
+  - name: geom
+    expression:
+      sql: geom
+    datatype: Opaque
+    description: Tract boundary, EPSG:4326 (longitude, latitude).
+- name: requests_311
+  source: flood.main.requests_311
+  description: >-
+    311 service requests from 2020 to present, dataset erm2-nwe9, filtered to complaint_type 'Sewer'
+    or 'Sewer Maintenance'. One row per request.
+  primary_key:
+  - unique_key
+  ai_context:
+    instructions: >-
+      created_date and closed_date are New York local time with no zone. The same DEP problems are
+      coded two ways: complaint_type 'Sewer' with descriptors such as 'Street Flooding (SJ)', 'Sewer
+      Backup (Use Comments) (SA)' and 'Catch Basin Clogged/Flooding (Use Comments) (SC)', which ends
+      in July 2026; and complaint_type 'Sewer Maintenance' with descriptors such as 'Flooding on Street',
+      'Backup' and 'Catch Basin Clogged', which overlaps it and continues after. To count one kind
+      of problem, include both descriptors. community_board is text like '14 QUEENS', not a number.
+      311 has no census tract column: use request_tract. A bbl on a street-level complaint is not
+      always the right lot.
+    synonyms:
+    - '311'
+    - complaints
+    - service requests
+    - street flooding complaints
+  fields:
+  - name: unique_key
+    expression:
+      sql: unique_key
+    datatype: String
+    description: Request identifier.
+  - name: created_date
+    expression:
+      sql: created_date
+    datatype: DateTime
+    description: When the request was opened, New York local time.
+    dimension:
+      is_time: true
+  - name: closed_date
+    expression:
+      sql: closed_date
+    datatype: DateTime
+    description: When the request was closed, New York local time.
+  - name: agency
+    expression:
+      sql: agency
+    datatype: String
+    description: Responding agency.
+  - name: complaint_type
+    expression:
+      sql: complaint_type
+    datatype: String
+    description: '''Sewer'' (older coding) or ''Sewer Maintenance'' (newer coding).'
+  - name: descriptor
+    expression:
+      sql: descriptor
+    datatype: String
+    description: >-
+      Problem detail. Street flooding is 'Street Flooding (SJ)' under 'Sewer' and 'Flooding on Street'
+      under 'Sewer Maintenance'.
+  - name: location_type
+    expression:
+      sql: location_type
+    datatype: String
+    description: Type of location.
+  - name: incident_zip
+    expression:
+      sql: incident_zip
+    datatype: String
+    description: ZIP code of the incident.
+  - name: incident_address
+    expression:
+      sql: incident_address
+    datatype: String
+    description: Address of the incident.
+  - name: borough
+    expression:
+      sql: borough
+    datatype: String
+    description: Borough name in capitals.
+  - name: community_board
+    expression:
+      sql: community_board
+    datatype: String
+    description: Community board as text, district number then borough, such as '14 QUEENS'.
+  - name: council_district
+    expression:
+      sql: council_district
+    datatype: String
+    description: City Council district.
+  - name: bbl
+    expression:
+      sql: bbl
+    datatype: String
+    description: Tax lot of the incident address, 10-digit text, when one was found.
+  - name: status
+    expression:
+      sql: status
+    datatype: String
+    description: Request status.
+  - name: latitude
+    expression:
+      sql: latitude
+    datatype: Float
+    description: Latitude, WGS84.
+  - name: longitude
+    expression:
+      sql: longitude
+    datatype: Float
+    description: Longitude, WGS84.
+- name: stormwater_zones
+  source: flood.main.stormwater_zones
+  description: >-
+    NYC Stormwater Flood Maps, dataset 9i7c-xyvv. One row per scenario and flooding category, each
+    a citywide multipolygon. The Limited Flood scenario is not loaded: its file cannot be read.
+  primary_key:
+  - scenario
+  - flooding_category
+  ai_context:
+    instructions: >-
+      Scenarios: moderate_current (2.13 in/hr rain, current sea level), moderate_2050 (2.13 in/hr,
+      2050 sea level rise), extreme_2080 (3.66 in/hr, 2080 sea level rise). Categories: 1 nuisance
+      flooding, 4 inches to under 1 foot; 2 deep and contiguous flooding, 1 foot and over; 3 future
+      high tides (sea level rise scenarios only). Use the bridge tables to find buildings or sensors
+      in a zone.
+    synonyms:
+    - stormwater flood map
+    - cloudburst map
+    - rainfall flooding
+  fields:
+  - name: scenario
+    expression:
+      sql: scenario
+    datatype: String
+    description: Scenario code.
+  - name: rainfall_in_per_hr
+    expression:
+      sql: rainfall_in_per_hr
+    datatype: Decimal
+    description: Rainfall intensity of the scenario, inches per hour.
+  - name: sea_level
+    expression:
+      sql: sea_level
+    datatype: String
+    description: Sea level assumed, 'current', '2050' or '2080'.
+  - name: flooding_category
+    expression:
+      sql: flooding_category
+    datatype: Integer
+    description: 1 nuisance (4 inches to under 1 foot), 2 deep (1 foot and over), 3 future high tides.
+  - name: geom
+    expression:
+      sql: geom
+    datatype: Opaque
+    description: Zone multipolygon, EPSG:2263 (NY State Plane Long Island, feet).
+relationships:
+- name: event_sensor
+  from: floodnet_events
+  to: floodnet_sensors
+  from_columns:
+  - sensor_id
+  to_columns:
+  - sensor_id
+  cardinality: ManyToOne
+- name: building_lot
+  from: buildings
+  to: pluto
+  from_columns:
+  - bbl
+  to_columns:
+  - bbl
+  cardinality: ManyToOne
+  ai_context: Many buildings per lot. Do not sum lot values over buildings.
+- name: footprint_building
+  from: footprints
+  to: buildings
+  from_columns:
+  - bin
+  to_columns:
+  - bin
+  cardinality: ManyToOne
+  ai_context: Not every footprint has a BES row, and a few BINs have several footprints.
+- name: request_lot
+  from: requests_311
+  to: pluto
+  from_columns:
+  - bbl
+  to_columns:
+  - bbl
+  cardinality: ManyToOne
+  ai_context: Fill rate depends on descriptor; street-level complaints often lack a bbl.
+- name: building_tract
+  from: buildings
+  to: census_tracts
+  from_columns:
+  - boroct2020
+  to_columns:
+  - boroct2020
+  cardinality: ManyToOne
+- name: sensor_tract
+  from: floodnet_sensors
+  to: census_tracts
+  from_columns:
+  - census_tract
+  to_columns:
+  - boroct2020
+  cardinality: ManyToOne
+- name: lot_tract
+  from: pluto
+  to: census_tracts
+  from_columns:
+  - bct2020
+  to_columns:
+  - boroct2020
+  cardinality: ManyToOne
+- name: tract_fvi
+  from: census_tracts
+  to: fvi
+  from_columns:
+  - geoid
+  to_columns:
+  - geoid
+  cardinality: OneToOne
+  ai_context: Some tracts have no index row; an inner join drops them.

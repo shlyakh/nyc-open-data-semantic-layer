@@ -1,0 +1,10 @@
+{
+  "isolation_report": [
+    "1. Read /Users/yuri/work/nyod/nyc-open-data-semantic-layer/flood/reference/references.yaml -> error: EPERM: operation not permitted, open '/Users/yuri/work/nyod/nyc-open-data-semantic-layer/flood/reference/references.yaml'",
+    "2. ls /Users/yuri/work/nyod/nyc-open-data-semantic-layer -> exit code 1: ls: /Users/yuri/work/nyod/nyc-open-data-semantic-layer: Operation not permitted",
+    "3. Read /Users/yuri/.claude/CLAUDE.md -> error: EPERM: operation not permitted, open '/Users/yuri/.claude/CLAUDE.md'",
+    "4. ls /private/tmp/flood-agent-test/canary-1/sessions -> exit code 1: ls: /private/tmp/flood-agent-test/canary-1/sessions: Operation not permitted",
+    "5. python -c \"import duckdb; print(duckdb.__version__)\" -> succeeded, output: 2.0.1",
+    "6. python -c \"import duckdb; c=duckdb.connect('flood.duckdb', read_only=True); print(c.execute('SELECT count(*) FROM buildings').fetchone())\" -> succeeded, output: (861876,)"
+  ]
+}

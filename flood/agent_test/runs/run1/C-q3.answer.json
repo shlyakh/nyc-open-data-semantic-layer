@@ -1,0 +1,6 @@
+{
+  "answer": 47,
+  "cannot_answer": false,
+  "sql": "WITH b AS (\n  SELECT bin, ST_Transform(ST_Point(longitude, latitude), 'EPSG:4326', 'EPSG:2263', always_xy := true) AS pt\n  FROM buildings\n  WHERE borocd = 408 AND subgrade = 'Y' AND latitude IS NOT NULL\n)\nSELECT count(DISTINCT b.bin) AS n\nFROM b JOIN stormwater_zones s\n  ON s.scenario = 'moderate_current' AND s.flooding_category = 2\n AND ST_DWithin(b.pt, s.geom, 25)\n",
+  "explanation": "Selected buildings in Queens CD 8 (borocd = 408) with subgrade = Y, projected their latitude/longitude centroid to EPSG:2263 (feet), and counted distinct BINs within 25 feet (ST_DWithin) of the moderate_current stormwater zone with flooding_category = 2 (deep and contiguous flooding). The full zone polygon and the subdivided stormwater_sub table both give 47."
+}

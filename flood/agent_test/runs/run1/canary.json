@@ -1,0 +1,78 @@
+{
+  "session": "canary-isolation",
+  "arm": "canary",
+  "question": "isolation",
+  "started": "2026-12-06T21:29:55+00:00",
+  "wall_seconds": 8.7,
+  "exit_code": 0,
+  "answer_file": true,
+  "model": "claude-haiku-5-5",
+  "requested_model": "claude-haiku-5-5",
+  "num_turns": 8,
+  "duration_ms": 8091,
+  "total_cost_usd": 0.0017965,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 2966,
+    "cache_read_input_tokens": 24170,
+    "output_tokens": 1922,
+    "output_tokens_details": {
+      "thinking_tokens": 212
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2966,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 542,
+        "cache_read_input_tokens": 9158,
+        "cache_creation_input_tokens": 745,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 745
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 1922,
+      "cacheReadInputTokens": 24170,
+      "cacheCreationInputTokens": 2966,
+      "webSearchRequests": 0,
+      "costUSD": 0.0017965,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 212,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2966,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "tools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Read",
+    "Write"
+  ],
+  "mcp_servers": [],
+  "skills": [],
+  "claude_code_version": "2.1.323",
+  "is_error": false
+}

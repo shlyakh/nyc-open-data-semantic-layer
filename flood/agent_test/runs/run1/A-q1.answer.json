@@ -1,0 +1,6 @@
+{
+  "answer": 149604,
+  "cannot_answer": false,
+  "sql": "SELECT SUM(p.unitsres) FROM pluto p WHERE p.pfirm15_flag = 1 AND EXISTS (SELECT 1 FROM buildings b WHERE b.pluto_bbl = p.bbl AND b.subgrade = 'Y')",
+  "explanation": "I selected PLUTO tax lots flagged inside FEMA's 2015 preliminary floodplain (pfirm15_flag = 1) that have at least one building in the buildings table with subgrade = 'Y', joined on BBL. Summing unitsres over these 24,064 lots gives 149,604 residential units. Each lot is counted once, no matter how many of its buildings have a basement or cellar."
+}

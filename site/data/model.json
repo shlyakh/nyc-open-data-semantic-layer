@@ -1,0 +1,415 @@
+{
+  "model_file": "flood/model_spatial.ossie.yaml",
+  "datasets": [
+    {
+      "name": "buildings",
+      "layer": "core",
+      "fields": 17,
+      "primary_key": [
+        "bin"
+      ],
+      "has_ai_context": true,
+      "field_notes": 1
+    },
+    {
+      "name": "pluto",
+      "layer": "core",
+      "fields": 14,
+      "primary_key": [
+        "bbl"
+      ],
+      "has_ai_context": true,
+      "field_notes": 1
+    },
+    {
+      "name": "footprints",
+      "layer": "core",
+      "fields": 10,
+      "primary_key": [
+        "doitt_id"
+      ],
+      "has_ai_context": true,
+      "field_notes": 0
+    },
+    {
+      "name": "floodnet_events",
+      "layer": "core",
+      "fields": 11,
+      "primary_key": null,
+      "has_ai_context": true,
+      "field_notes": 0
+    },
+    {
+      "name": "floodnet_sensors",
+      "layer": "core",
+      "fields": 15,
+      "primary_key": [
+        "sensor_id"
+      ],
+      "has_ai_context": true,
+      "field_notes": 0
+    },
+    {
+      "name": "fvi",
+      "layer": "core",
+      "fields": 8,
+      "primary_key": [
+        "geoid"
+      ],
+      "has_ai_context": true,
+      "field_notes": 0
+    },
+    {
+      "name": "census_tracts",
+      "layer": "core",
+      "fields": 12,
+      "primary_key": [
+        "boroct2020"
+      ],
+      "has_ai_context": true,
+      "field_notes": 0
+    },
+    {
+      "name": "requests_311",
+      "layer": "core",
+      "fields": 16,
+      "primary_key": [
+        "unique_key"
+      ],
+      "has_ai_context": true,
+      "field_notes": 0
+    },
+    {
+      "name": "stormwater_zones",
+      "layer": "core",
+      "fields": 5,
+      "primary_key": [
+        "scenario",
+        "flooding_category"
+      ],
+      "has_ai_context": true,
+      "field_notes": 0
+    },
+    {
+      "name": "stormwater_sub",
+      "layer": "spatial",
+      "fields": 3,
+      "primary_key": null,
+      "has_ai_context": true,
+      "field_notes": 0
+    },
+    {
+      "name": "building_stormwater",
+      "layer": "spatial",
+      "fields": 3,
+      "primary_key": [
+        "bin",
+        "scenario",
+        "flooding_category"
+      ],
+      "has_ai_context": true,
+      "field_notes": 0
+    },
+    {
+      "name": "footprint_stormwater",
+      "layer": "spatial",
+      "fields": 3,
+      "primary_key": [
+        "bin",
+        "scenario",
+        "flooding_category"
+      ],
+      "has_ai_context": false,
+      "field_notes": 0
+    },
+    {
+      "name": "sensor_stormwater",
+      "layer": "spatial",
+      "fields": 3,
+      "primary_key": [
+        "sensor_id",
+        "scenario",
+        "flooding_category"
+      ],
+      "has_ai_context": false,
+      "field_notes": 0
+    },
+    {
+      "name": "request_tract",
+      "layer": "spatial",
+      "fields": 2,
+      "primary_key": [
+        "unique_key",
+        "boroct2020"
+      ],
+      "has_ai_context": true,
+      "field_notes": 0
+    }
+  ],
+  "relationships": [
+    {
+      "name": "event_sensor",
+      "from": "floodnet_events",
+      "to": "floodnet_sensors",
+      "from_columns": [
+        "sensor_id"
+      ],
+      "to_columns": [
+        "sensor_id"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": null,
+      "layer": "semantic"
+    },
+    {
+      "name": "building_lot",
+      "from": "buildings",
+      "to": "pluto",
+      "from_columns": [
+        "bbl"
+      ],
+      "to_columns": [
+        "bbl"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": "Many buildings per lot. Do not sum lot values over buildings.",
+      "layer": "semantic"
+    },
+    {
+      "name": "footprint_building",
+      "from": "footprints",
+      "to": "buildings",
+      "from_columns": [
+        "bin"
+      ],
+      "to_columns": [
+        "bin"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": "Not every footprint has a BES row, and a few BINs have several footprints.",
+      "layer": "semantic"
+    },
+    {
+      "name": "request_lot",
+      "from": "requests_311",
+      "to": "pluto",
+      "from_columns": [
+        "bbl"
+      ],
+      "to_columns": [
+        "bbl"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": "Fill rate depends on descriptor; street-level complaints often lack a bbl.",
+      "layer": "semantic"
+    },
+    {
+      "name": "building_tract",
+      "from": "buildings",
+      "to": "census_tracts",
+      "from_columns": [
+        "boroct2020"
+      ],
+      "to_columns": [
+        "boroct2020"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": null,
+      "layer": "semantic"
+    },
+    {
+      "name": "sensor_tract",
+      "from": "floodnet_sensors",
+      "to": "census_tracts",
+      "from_columns": [
+        "census_tract"
+      ],
+      "to_columns": [
+        "boroct2020"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": null,
+      "layer": "semantic"
+    },
+    {
+      "name": "lot_tract",
+      "from": "pluto",
+      "to": "census_tracts",
+      "from_columns": [
+        "bct2020"
+      ],
+      "to_columns": [
+        "boroct2020"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": null,
+      "layer": "semantic"
+    },
+    {
+      "name": "tract_fvi",
+      "from": "census_tracts",
+      "to": "fvi",
+      "from_columns": [
+        "geoid"
+      ],
+      "to_columns": [
+        "geoid"
+      ],
+      "cardinality": "OneToOne",
+      "ai_context": "Some tracts have no index row; an inner join drops them.",
+      "layer": "semantic"
+    },
+    {
+      "name": "building_stormwater_building",
+      "from": "building_stormwater",
+      "to": "buildings",
+      "from_columns": [
+        "bin"
+      ],
+      "to_columns": [
+        "bin"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": null,
+      "layer": "spatial"
+    },
+    {
+      "name": "building_stormwater_zone",
+      "from": "building_stormwater",
+      "to": "stormwater_zones",
+      "from_columns": [
+        "scenario",
+        "flooding_category"
+      ],
+      "to_columns": [
+        "scenario",
+        "flooding_category"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": null,
+      "layer": "spatial"
+    },
+    {
+      "name": "footprint_stormwater_building",
+      "from": "footprint_stormwater",
+      "to": "buildings",
+      "from_columns": [
+        "bin"
+      ],
+      "to_columns": [
+        "bin"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": null,
+      "layer": "spatial"
+    },
+    {
+      "name": "footprint_stormwater_zone",
+      "from": "footprint_stormwater",
+      "to": "stormwater_zones",
+      "from_columns": [
+        "scenario",
+        "flooding_category"
+      ],
+      "to_columns": [
+        "scenario",
+        "flooding_category"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": null,
+      "layer": "spatial"
+    },
+    {
+      "name": "sensor_stormwater_sensor",
+      "from": "sensor_stormwater",
+      "to": "floodnet_sensors",
+      "from_columns": [
+        "sensor_id"
+      ],
+      "to_columns": [
+        "sensor_id"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": null,
+      "layer": "spatial"
+    },
+    {
+      "name": "sensor_stormwater_zone",
+      "from": "sensor_stormwater",
+      "to": "stormwater_zones",
+      "from_columns": [
+        "scenario",
+        "flooding_category"
+      ],
+      "to_columns": [
+        "scenario",
+        "flooding_category"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": null,
+      "layer": "spatial"
+    },
+    {
+      "name": "request_tract_request",
+      "from": "request_tract",
+      "to": "requests_311",
+      "from_columns": [
+        "unique_key"
+      ],
+      "to_columns": [
+        "unique_key"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": null,
+      "layer": "spatial"
+    },
+    {
+      "name": "request_tract_tract",
+      "from": "request_tract",
+      "to": "census_tracts",
+      "from_columns": [
+        "boroct2020"
+      ],
+      "to_columns": [
+        "boroct2020"
+      ],
+      "cardinality": "ManyToOne",
+      "ai_context": null,
+      "layer": "spatial"
+    }
+  ],
+  "instructions": [
+    {
+      "n": 1,
+      "text": "Keys: BBL (tax lot) is 10-digit text and BIN (building) is 7-digit text in every table. A census tract appears in two encodings: a 7-character borough-plus-tract code (boroct2020, bct2020, census_tract) and an 11-digit Census GEOID (geoid). The census_tracts table holds both and is the crosswalk between them."
+    },
+    {
+      "n": 2,
+      "text": "Fan-out: a PLUTO lot can hold many buildings. After joining buildings to pluto, do not sum or average a lot-level PLUTO value across the joined rows; count distinct lots instead, or aggregate PLUTO first."
+    },
+    {
+      "n": 3,
+      "text": "Time zones: FloodNet times are stored as timestamps with time zone (UTC instants). 311 times are New York local time without a zone. To compare them by calendar day, convert FloodNet times to America/New_York first."
+    },
+    {
+      "n": 4,
+      "text": "Flood depth categories: stormwater flooding_category 1 is nuisance flooding (4 inches to under 1 foot), 2 is deep and contiguous flooding (1 foot and over), 3 is future high tides and appears only in the sea level rise scenarios. FloodNet's duration_above_4_inches_mins and duration_above_12_inches_mins use the same 4-inch and 12-inch thresholds."
+    },
+    {
+      "n": 5,
+      "text": "Spatial joins: stormwater zones and census tracts share no key with the point tables. Point tables give WGS84 latitude and longitude; build ST_Point(longitude, latitude). Stormwater zones are in EPSG:2263 (feet): transform points with ST_Transform(p, 'EPSG:4326', 'EPSG:2263', always_xy := true), since without always_xy DuckDB reads EPSG:4326 as latitude, longitude. The zones are a few huge multipolygons: cut them with UNNEST(ST_Dump(ST_Subdivide(geom, 255))).geom before a point join, and take DISTINCT keys afterwards. The flood maps leave building footprints out of their polygons, so a building centroid is almost never inside a zone: this project counts a building as in a zone when its centroid is within 25 ft of it (ST_DWithin in EPSG:2263), or, using the footprints table, when its footprint touches it. Census tracts are EPSG:4326, so a 311 point joins them without a transform."
+    },
+    {
+      "n": 6,
+      "text": "The Flood Vulnerability Index covers storm surge and tidal flooding only; it has no rainfall or stormwater index. Its fshri column is a social vulnerability quintile that applies to any flood type. If a question needs a measure that is not in these tables, say so instead of substituting a different one."
+    },
+    {
+      "n": 7,
+      "text": "A FloodNet sensor measures street flooding at one point. No event at a sensor does not mean no flooding nearby, and sensors with a date_removed are no longer recording."
+    },
+    {
+      "n": 8,
+      "text": "Spatial layer: the bridge tables building_stormwater, footprint_stormwater, sensor_stormwater and request_tract already hold the spatial joins described in (5). Join through them instead of joining geometries again; stormwater_sub holds the zones already cut into small pieces."
+    }
+  ]
+}

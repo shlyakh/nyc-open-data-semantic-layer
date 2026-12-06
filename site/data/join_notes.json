@@ -1,0 +1,167 @@
+{
+  "query": "flood/join_notes.sql",
+  "snapshot_finished": "2026-12-06T18:41:43+00:00",
+  "exported": "2026-12-06T21:32:12+00:00",
+  "rows": [
+    {
+      "topic": "fan-out",
+      "fact": "PLUTO lots with more than one building in BES",
+      "value": "16785"
+    },
+    {
+      "topic": "fan-out",
+      "fact": "buildings standing on a lot shared with another building",
+      "value": "68804"
+    },
+    {
+      "topic": "fan-out",
+      "fact": "most buildings on one lot",
+      "value": "277"
+    },
+    {
+      "topic": "fan-out",
+      "fact": "buildings whose bbl and pluto_bbl differ",
+      "value": "0"
+    },
+    {
+      "topic": "fan-out",
+      "fact": "buildings with a placeholder BIN (borough digit then 000000)",
+      "value": "3"
+    },
+    {
+      "topic": "sensors",
+      "fact": "FloodNet sensors",
+      "value": "496"
+    },
+    {
+      "topic": "sensors",
+      "fact": "floodnet_sensors.council_district values that are community district codes, not council districts",
+      "value": "496"
+    },
+    {
+      "topic": "sensors",
+      "fact": "FloodNet sensors with a removal date",
+      "value": "44"
+    },
+    {
+      "topic": "sensors",
+      "fact": "FloodNet sensors with no recorded event",
+      "value": "172"
+    },
+    {
+      "topic": "community district",
+      "fact": "buildings.borocd, examples",
+      "value": "101, 102, 103"
+    },
+    {
+      "topic": "community district",
+      "fact": "pluto.cd, examples",
+      "value": "101, 102, 103"
+    },
+    {
+      "topic": "community district",
+      "fact": "floodnet_sensors.community_board, examples",
+      "value": "101, 102, 103"
+    },
+    {
+      "topic": "community district",
+      "fact": "requests_311.community_board, examples",
+      "value": "0 Unspecified | 01 BRONX | 01 BROOKLYN"
+    },
+    {
+      "topic": "community district",
+      "fact": "requests_311.community_board, distinct values",
+      "value": "77"
+    },
+    {
+      "topic": "tracts",
+      "fact": "census tracts with no Flood Vulnerability Index row",
+      "value": "116"
+    },
+    {
+      "topic": "tracts",
+      "fact": "fvi rows with a null fshri",
+      "value": "2"
+    },
+    {
+      "topic": "tracts",
+      "fact": "311 requests matching more than one tract",
+      "value": "0"
+    },
+    {
+      "topic": "stormwater",
+      "fact": "buildings in more than one category of one scenario",
+      "value": "52640"
+    },
+    {
+      "topic": "stormwater",
+      "fact": "buildings whose centroid is within 10 ft of a deep zone, moderate_current",
+      "value": "1863"
+    },
+    {
+      "topic": "stormwater",
+      "fact": "buildings whose centroid is within 25 ft of a deep zone, moderate_current",
+      "value": "8905"
+    },
+    {
+      "topic": "footprints",
+      "fact": "footprints sharing a BIN with another footprint",
+      "value": "16"
+    },
+    {
+      "topic": "footprints",
+      "fact": "footprints with a placeholder BIN (borough digit then 000000)",
+      "value": "21"
+    },
+    {
+      "topic": "311 coding",
+      "fact": "last request coded complaint_type Sewer",
+      "value": "2026-07-29"
+    },
+    {
+      "topic": "311 coding",
+      "fact": "requests coded Sewer",
+      "value": "188953"
+    },
+    {
+      "topic": "311 coding",
+      "fact": "requests coded Sewer Maintenance",
+      "value": "21776"
+    },
+    {
+      "topic": "311 coding",
+      "fact": "street flooding requests Jan 1 to Nov 30, 2026: Street Flooding (SJ)",
+      "value": "2365"
+    },
+    {
+      "topic": "311 coding",
+      "fact": "street flooding requests Jan 1 to Nov 30, 2026: Flooding on Street",
+      "value": "2507"
+    },
+    {
+      "topic": "stormwater",
+      "fact": "building centroids inside a moderate_current zone",
+      "value": "335"
+    },
+    {
+      "topic": "time",
+      "fact": "FloodNet events whose calendar date differs between UTC and New York time",
+      "value": "824"
+    },
+    {
+      "topic": "time",
+      "fact": "FloodNet events",
+      "value": "3714"
+    },
+    {
+      "topic": "time",
+      "fact": "floodnet_events.flood_start_time type",
+      "value": "TIMESTAMP WITH TIME ZONE"
+    },
+    {
+      "topic": "time",
+      "fact": "requests_311.created_date type",
+      "value": "TIMESTAMP"
+    }
+  ]
+}

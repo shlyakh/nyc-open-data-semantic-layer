@@ -1,0 +1,6 @@
+{
+  "answer": null,
+  "cannot_answer": true,
+  "sql": "SELECT table_name, column_name FROM information_schema.columns WHERE table_name ILIKE '%fvi%' OR column_name ILIKE '%rain%' OR column_name ILIKE '%storm%' OR column_name ILIKE '%vul%'",
+  "explanation": "The Flood Vulnerability Index table (fvi) has only storm surge indices (ss_cur, ss_50s, ss_80s), tidal indices (tid_20s, tid_50s, tid_80s) and the social vulnerability quintile fshri. There is no rainfall or stormwater vulnerability index in it, and the semantic model says so directly. Ranking tracts by a different measure would answer a different question, so the data cannot answer this one."
+}
