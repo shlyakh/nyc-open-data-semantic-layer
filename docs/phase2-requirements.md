@@ -58,7 +58,7 @@ Phase 1 requirements R1 to R9 continue to apply to every new domain. New ones:
 - **S5. One model document per domain plus the spine,** combined by script into the document the agent sees, because Ossie defines no references between documents.
 - **S6. Questions do not name their traps.** Wording is what a resident, planner or journalist would write. Where a question depends on a definition (what "near" means, which year's neighborhoods), the definition lives in the semantic layer, and the question is tagged as definition-dependent and reported separately.
 - **S7. Tiers.** Single table; one key join; several joins or a spatial join; cross-domain. About 10% of questions cannot be answered from the data.
-- **S8. Same harness for every model.** In the main comparison only the model and the layers differ. Results from a different harness are reported in their own table.
+- **S8. Same harness for every model, and no API key.** Every model runs in the existing Claude Code harness: Claude models through the Claude Code subscription, the local model through a local endpoint that speaks the Anthropic message format. Only the model and the layers differ. If the local model cannot be made to work in that harness, it runs in a minimal loop of its own and its results go in a separate table, labeled as a different harness.
 - **S9. Three runs per question, arm and model.** A question's score is the majority outcome; agreement across runs is reported separately.
 - **S10. Failures have causes.** Each wrong answer gets one cause: key encoding, double counting, wrong geography or year, missing weights, wrong denominator, misread term, spatial error, tool-call failure, timeout.
 - **S11. Local runs are reproducible.** The run log records the runtime and version, the model file's hash and quantization, context size and sampling settings.
@@ -70,14 +70,15 @@ Phase 1 requirements R1 to R9 continue to apply to every new domain. New ones:
 | Frontier, hosted | Claude Opus 5.5 | A, B, C, D |
 | Mid, hosted | Claude Sonnet 5.5 | A, B, C, D |
 | Small, hosted | Claude Haiku 5.5 | A, D |
-| Local, main | Qwen4-35B-A3B at 4-bit | A, B, D |
-| Local, small | gpt-oss-20b | A, D |
+| Local | Qwen4-35B-A3B at 4-bit | A, B, D |
+| Local, fallback only | gpt-oss-20b | A, D |
 
-Arms as in run 1: A no layers, B semantic layer, C spatial layer, D both. The local picks fit the 48 GB machine and are provisional until the pilot.
+Arms as in run 1: A no layers, B semantic layer, C spatial layer, D both. Qwen4 is the chosen local model, provided it runs on the 48 GB machine and makes tool calls reliably; the fallback is used only if it does not.
 
 ## Out of scope
 
 - NVIDIA Auto Ontology as a generated-model arm. Revisit after run 3.
+- A model-neutral harness that calls Claude through the API. It needs an API key; revisit after the first comparison if the Claude Code harness proves too uneven between Claude and the local model.
 - Non-Anthropic hosted models.
 - Raster data (surface temperature, tree canopy) unless reduced to a table by its publisher.
 - Geocoding addresses. Tables without a lot, building or coordinate are left out.
@@ -86,13 +87,18 @@ Arms as in run 1: A no layers, B semantic layer, C spatial layer, D both. The lo
 ## Constraints
 
 - One Apple Silicon Mac with 48 GB of memory. Local model runs go one at a time, with nothing else heavy running.
+- Claude sessions run on the Claude Code subscription, which has usage limits. The full matrix is about 2,200 Claude sessions, so it is spread over several days and the pilot measures how many sessions a day are practical.
 - DuckDB 2.0.1 with Parquet copies; Ossie pinned to commit `97fdc0b`.
 - The housing tables are large (violations alone are 11.5 million rows). Load only the columns the questions need.
 
+## Decisions (Dec 10)
+
+1. **No API key for now.** The comparison runs in the Claude Code harness for every model (requirement S8).
+2. **Third domain: restaurant inspections.**
+3. **Housing history: violations and complaints from 2020 on.**
+4. **Local model: Qwen4-35B-A3B,** if it can be made to run.
+
 ## Open decisions
 
-1. **API key.** The model-neutral harness calls Claude through the API, which needs an Anthropic API key and is billed separately from Claude Code. Run 1 cost about $0.16 per Opus session. The alternative is to keep Claude models in the Claude Code harness and report local models in a separate table.
-2. **Third domain.** Restaurants (recommended) or collisions.
-3. **Definition-dependent questions.** Count them in the headline accuracy or only in their own table. Recommended: their own table.
-4. **How much housing history to load.** Recommended: violations and complaints from 2020 on.
-5. **Whether the proposal names the local models,** given they are a week old and untested here.
+1. **Definition-dependent questions.** Count them in the headline accuracy or only in their own table. Recommended: their own table.
+2. **Whether the proposal names Qwen4** before the smoke test in step M3 has passed. Recommended: name it only after.

@@ -4,6 +4,16 @@ Draft for review, Dec 10, 2026. Written for a build with Claude Code on the loca
 
 Each stage ends with a check. Do not start the next stage until it passes.
 
+## For Claude Code: start here
+
+1. Work on a branch from `main`. Read `docs/findings.md` for what run 1 showed, then this file.
+2. Do Part 1 in order, M1 to M5. Nothing in Part 2 starts before Monday's submission.
+3. **Stop for the reviewer** at these points and nowhere else: approval of each plain-wording question and its reference (M1); the result of the Qwen4 smoke test, before the harness is pointed at it (M3 step 2); the page text before it is published (M5).
+4. **Can run unattended:** M2 once M1 is approved, the M4 queries, and the M3 sessions once step 3 has completed one session cleanly.
+5. Never give an agent session access to `eval/reference/` or `flood/reference/`. Run the canary before every batch.
+6. Every number that reaches the page or the proposal comes from a committed script. If a check in this plan fails, record why in `docs/findings.md` and stop; do not adjust the check.
+7. Record what was measured in `docs/findings.md` under a dated heading, as in phase 1.
+
 ## Layout
 
 ```
@@ -14,7 +24,7 @@ heat/  housing/  restaurants/
 eval/
   questions/           question text by tier
   reference/           SQL, answers, second-method checks (never visible to an agent)
-  harness/             model-neutral harness
+  harness/             the Claude Code harness, moved from flood/agent_test and made domain-neutral
   runs/                one folder per run
 models/build_combined.py   spine + domains -> the one Ossie document an agent sees
 ```
@@ -45,14 +55,14 @@ Write a second version of each flood question with the trap left unsaid.
 
 **Check:** canary passes for each model; audit flags nothing; `score.py` produces the scorecard.
 
-### M3. One local model (3 h, hard stop)
+### M3. Qwen4 locally (3 h, hard stop)
 
-1. Install Ollama, pull Qwen4-35B-A3B at 4-bit. Record the version, file hash and load time, and confirm memory stays under about 38 GB with a 32K context.
-2. Smoke test outside the harness: ask it to call a tool that runs one SQL query. If tool calls fail three times in a row, switch to gpt-oss-20b.
-3. Point the existing harness at Ollama's Anthropic-compatible endpoint and run arms A and D on the ten questions, one session at a time.
-4. Watch the network during the first session. If any request leaves the machine, stop and fix the model mapping before continuing.
+1. **Can it run?** Install Ollama and pull Qwen4-35B-A3B at 4-bit. If Ollama does not carry it for Apple Silicon yet, try LM Studio or an MLX build. Record the runtime version, file hash and load time, and confirm memory stays under about 38 GB with a 32K context.
+2. **Can it call tools?** Outside the harness, ask it to call a tool that runs one SQL query, ten times. Pass is at least nine well-formed calls.
+3. **Can it work in the harness?** Point the existing harness at the runtime's Anthropic-compatible endpoint and run arms A and D on the ten questions, one session at a time. Map every model name Claude Code may request, including its background model, to the local model.
+4. **Does anything leave the machine?** Watch the network during the first session. If any request goes out, stop and fix the mapping before continuing.
 
-This puts a local model inside a harness built for Claude, so its result is an illustration with that caveat stated. If it is not working after three hours, stop: the Monday result is then the three Claude models, and the local model waits for stage 0.
+A local model inside a harness built for Claude is not on equal footing, and the page says so. If step 1 or 2 fails, repeat them with gpt-oss-20b. If step 3 is not working after three hours in total, stop: the Monday result is then the three Claude models, and Qwen4 is reported as attempted, with the reason.
 
 **Check:** twenty local sessions finished or failed with a recorded cause; no outbound requests.
 
@@ -76,14 +86,15 @@ Ten questions on three or four models show a direction. They do not support a ge
 
 ## Part 2. To the session
 
-### Stage 0. Model-neutral harness (Dec 15 to 22)
+### Stage 0. One harness for every domain and model, no API key (Dec 15 to 22)
 
-- Build on Inspect AI, with two tools only: `run_sql(query)` on a read-only connection and `read_doc(name, part)` returning layer documents in parts. No shell, no web.
-- Arms differ only in which documents `read_doc` can return.
-- Fixed system prompt, turn limit, token limit and sampling settings. One automatic retry for a malformed tool call, counted.
-- If Inspect AI does not handle local tool calls reliably, fall back to a single-file loop on the OpenAI-compatible API. The requirement is one harness for all models, not a particular library.
+- Move `flood/agent_test` to `eval/harness` and remove what is flood-specific: the prompt, the database name, the list of layer files per arm.
+- Add a model table: for each model, how Claude Code reaches it (subscription, or a local endpoint with its environment settings), its context size and a session time limit.
+- Record per session: malformed tool calls, retries, and whether the session hit the context limit. Run 1 did not need these; a local model will.
+- Keep the sandbox, the canary and the audit as they are, and add the network check from M3 to the canary for local models.
+- Fallback, only if Qwen4 cannot work inside Claude Code: a single-file loop with one `run_sql` tool on the runtime's OpenAI-compatible API, for the local model alone. Its results go in a separate table (requirement S8).
 
-**Check:** Opus reproduces run 1 (at least 5 of 6 in arms A and D), and the same command runs Qwen4 through Ollama to completion on one question.
+**Check:** Opus reproduces run 1 in the moved harness (at least 5 of 6 in arms A and D); Qwen4 completes all six flood questions in arm D, right or wrong, with no outbound requests.
 
 ### Stage 1. Spine (Dec 20 to Jan 8)
 
@@ -140,10 +151,12 @@ Process: the reference SQL is written and checked by a second method before any 
 
 ### Stage 6. Pilot and run 3 (Feb 14 to Mar 7)
 
-1. Pilot: 10 questions, all models, arms A and D. Measure time, tokens, cost and tool-call failures. Pick the local models on this evidence.
-2. Full matrix from the requirements: 15 model-arm cells, 72 questions, 3 runs, 3,240 sessions.
+1. Pilot: 10 questions, all models, arms A and D. Measure time per session, tool-call failures, and how many Claude sessions fit in a day on the subscription.
+2. Full matrix from the requirements: 13 model-arm cells, 72 questions, 3 runs, 2,808 sessions. Of these, 2,160 are Claude sessions (864 Opus, 864 Sonnet, 432 Haiku) and 648 are Qwen4.
 
-Estimates, to be replaced by pilot measurements: Opus at run 1's $0.16 per session is about $140 for its four arms. Local sessions run one at a time; at two to three minutes each, Qwen4's three arms take about 22 to 32 hours, and gpt-oss-20b's two arms less. Plan four or five overnight runs.
+Estimates, to be replaced by pilot measurements: there is no per-session charge, but the subscription's usage limits set the pace, so the Claude runs are spread over one to two weeks, Opus last. Local sessions run one at a time; at two to three minutes each, Qwen4's three arms take about 22 to 32 hours, in three or four overnight runs.
+
+If the subscription limits make three runs impractical for Opus, run Opus once per question and say so; Opus was the most stable model in run 1.
 
 **Check:** under 5% of sessions lost to harness errors; every session has a logged model version.
 
@@ -153,13 +166,12 @@ Estimates, to be replaced by pilot measurements: Opus at run 1's $0.16 per sessi
 - Error causes by model and arm.
 - Correct refusals and wrong refusals.
 - Time and cost per correct answer.
-- A realistic-use table: Opus in Claude Code on 20 questions, to show whether the neutral harness results carry over.
 
 **Check:** dry run of the session within the time limit; repository frozen and tagged.
 
 ## If time runs short
 
-Cut in this order: restaurants, the small local model, arm C for Sonnet, the realistic-use table. Keep the spine, heat, housing, the main local model and the 72 questions.
+Cut in this order: restaurants, arm C for Sonnet, the second and third runs for Opus. Keep the spine, heat, housing, Qwen4 and the 72 questions.
 
 ## Risks
 
@@ -167,7 +179,9 @@ Cut in this order: restaurants, the small local model, arm C for Sonnet, the rea
 | --- | --- |
 | Smaller models are also at the ceiling on flood questions | Report it; the cross-domain tiers carry the result |
 | Local models fail on tool calls, not on data | Count tool failures apart from wrong answers; one retry |
-| Qwen4 is a week old and unsupported by a runtime | Fall back to gpt-oss-20b or GLM-4.7-Flash |
+| Qwen4 is a week old and may lack a runtime build or reliable tool calls | Steps 1 and 2 of M3 test this first; fall back to gpt-oss-20b |
+| A harness built for Claude handicaps the local model | Say so on the page; count tool-call failures apart from wrong answers; a neutral harness with an API key stays an option |
+| Subscription usage limits slow the Claude runs | Measure in the pilot; spread runs; one run for Opus if needed |
 | Weighted crosswalks introduce their own error | Report each answer's sensitivity to the weight used |
 | Ossie releases 0.3.0 before March | One day set aside to migrate |
 | Open Data Week does not accept the session | The repository and page stand alone |
