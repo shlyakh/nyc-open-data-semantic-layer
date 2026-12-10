@@ -1,0 +1,505 @@
+[
+ {
+  "id": "4mhf-duep",
+  "name": "Heat Vulnerability Index Rankings",
+  "type": "tabular",
+  "agency": "Department of Health and Mental Hygiene (DOHMH)",
+  "updated": "2024-09-19",
+  "ncols": 2,
+  "keycols": [
+   "zcta20"
+  ],
+  "types": {
+   "zcta20": "text"
+  },
+  "rows": 184
+ },
+ {
+  "id": "qdq3-9eqn",
+  "name": "Hyperlocal Temperature Monitoring",
+  "type": "tabular",
+  "agency": "Department of Health and Mental Hygiene (DOHMH)",
+  "updated": "2021-08-20",
+  "ncols": 10,
+  "keycols": [
+   "sensor_id",
+   "latitude",
+   "longitude",
+   "borough",
+   "ntacode"
+  ],
+  "types": {
+   "sensor_id": "text",
+   "latitude": "number",
+   "longitude": "number",
+   "borough": "text",
+   "ntacode": "text"
+  },
+  "rows": 2097150
+ },
+ {
+  "id": "h2bn-gu9k",
+  "name": "Cool It! NYC 2020 - Cooling Sites",
+  "type": "tabular",
+  "agency": "Department of Parks and Recreation (DPR)",
+  "updated": "2023-05-24",
+  "ncols": 10,
+  "keycols": [
+   "omppropid",
+   "borough"
+  ],
+  "types": {
+   "omppropid": "text",
+   "borough": "text"
+  },
+  "rows": 271
+ },
+ {
+  "id": "ygpa-z7cr",
+  "name": "Housing Maintenance Code Complaints and Problems",
+  "type": "tabular",
+  "agency": "Department of Housing Preservation and Development (HPD)",
+  "updated": "2026-12-10",
+  "ncols": 33,
+  "keycols": [
+   "problem_id",
+   "complaint_id",
+   "building_id",
+   "borough",
+   "block",
+   "lot",
+   "community_board",
+   "latitude",
+   "longitude",
+   "council_district",
+   "census_tract",
+   "bin",
+   "bbl",
+   "nta"
+  ],
+  "types": {
+   "problem_id": "number",
+   "complaint_id": "number",
+   "building_id": "number",
+   "borough": "text",
+   "block": "number",
+   "lot": "number",
+   "community_board": "number",
+   "latitude": "number",
+   "longitude": "number",
+   "council_district": "number",
+   "census_tract": "number",
+   "bin": "number",
+   "bbl": "number",
+   "nta": "text"
+  },
+  "rows": "timeout/err"
+ },
+ {
+  "id": "ndvq-4acm",
+  "name": "CoolingTower",
+  "type": "tabular",
+  "agency": "Department of Health and Mental Hygiene (DOHMH)",
+  "updated": "2026-12-10",
+  "ncols": 14,
+  "keycols": [
+   "bin",
+   "system_id",
+   "borough",
+   "zip",
+   "bbl",
+   "community_board",
+   "council_district",
+   "latitude",
+   "census_tract",
+   "longitude",
+   "ntacode"
+  ],
+  "types": {
+   "bin": "number",
+   "system_id": "text",
+   "borough": "text",
+   "zip": "text",
+   "bbl": "text",
+   "community_board": "text",
+   "council_district": "text",
+   "latitude": "number",
+   "census_tract": "text",
+   "longitude": "number",
+   "ntacode": "text"
+  },
+  "rows": "timeout/err"
+ },
+ {
+  "id": "wvxf-dwi5",
+  "name": "Housing Maintenance Code Violations",
+  "type": "tabular",
+  "agency": "Department of Housing Preservation and Development (HPD)",
+  "updated": "2026-12-10",
+  "ncols": 41,
+  "keycols": [
+   "violationid",
+   "buildingid",
+   "registrationid",
+   "boroid",
+   "boro",
+   "zip",
+   "block",
+   "lot",
+   "novid",
+   "currentstatusid",
+   "latitude",
+   "longitude",
+   "communityboard",
+   "councildistrict",
+   "censustract",
+   "bin",
+   "bbl",
+   "nta"
+  ],
+  "types": {
+   "violationid": "number",
+   "buildingid": "number",
+   "registrationid": "number",
+   "boroid": "number",
+   "boro": "text",
+   "zip": "text",
+   "block": "number",
+   "lot": "number",
+   "novid": "number",
+   "currentstatusid": "number",
+   "latitude": "text",
+   "longitude": "text",
+   "communityboard": "text",
+   "councildistrict": "text",
+   "censustract": "text",
+   "bin": "text",
+   "bbl": "text",
+   "nta": "text"
+  },
+  "rows": 11516634
+ },
+ {
+  "id": "tesw-yqqr",
+  "name": "Multiple Dwelling Registrations",
+  "type": "tabular",
+  "agency": "Department of Housing Preservation and Development (HPD)",
+  "updated": "2026-12-01",
+  "ncols": 16,
+  "keycols": [
+   "registrationid",
+   "buildingid",
+   "boroid",
+   "boro",
+   "zip",
+   "block",
+   "lot",
+   "bin",
+   "communityboard"
+  ],
+  "types": {
+   "registrationid": "number",
+   "buildingid": "number",
+   "boroid": "number",
+   "boro": "text",
+   "zip": "text",
+   "block": "number",
+   "lot": "number",
+   "bin": "number",
+   "communityboard": "number"
+  },
+  "rows": 187127
+ },
+ {
+  "id": "feu5-w2e2",
+  "name": "Registration Contacts",
+  "type": "tabular",
+  "agency": "Department of Housing Preservation and Development (HPD)",
+  "updated": "2026-12-01",
+  "ncols": 15,
+  "keycols": [
+   "registrationcontactid",
+   "registrationid",
+   "contactdescription",
+   "middleinitial",
+   "businesszip"
+  ],
+  "types": {
+   "registrationcontactid": "number",
+   "registrationid": "number",
+   "contactdescription": "text",
+   "middleinitial": "text",
+   "businesszip": "text"
+  },
+  "rows": 744753
+ },
+ {
+  "id": "59kj-x8nc",
+  "name": "Housing Litigations",
+  "type": "tabular",
+  "agency": "Department of Housing Preservation and Development (HPD)",
+  "updated": "2026-12-01",
+  "ncols": 24,
+  "keycols": [
+   "litigationid",
+   "buildingid",
+   "boroid",
+   "zip",
+   "block",
+   "lot",
+   "latitude",
+   "longitude",
+   "community_district",
+   "council_district",
+   "census_tract",
+   "bin",
+   "bbl",
+   "nta"
+  ],
+  "types": {
+   "litigationid": "number",
+   "buildingid": "number",
+   "boroid": "number",
+   "zip": "text",
+   "block": "number",
+   "lot": "number",
+   "latitude": "text",
+   "longitude": "text",
+   "community_district": "text",
+   "council_district": "text",
+   "census_tract": "text",
+   "bin": "text",
+   "bbl": "text",
+   "nta": "text"
+  },
+  "rows": 242981
+ },
+ {
+  "id": "6z8x-wfk4",
+  "name": "Evictions",
+  "type": "tabular",
+  "agency": "Department of Investigation (DOI)",
+  "updated": "2026-12-10",
+  "ncols": 20,
+  "keycols": [
+   "residential_commercial_ind",
+   "borough",
+   "eviction_zip",
+   "latitude",
+   "longitude",
+   "community_board",
+   "council_district",
+   "census_tract",
+   "bin",
+   "bbl",
+   "nta"
+  ],
+  "types": {
+   "residential_commercial_ind": "text",
+   "borough": "text",
+   "eviction_zip": "text",
+   "latitude": "text",
+   "longitude": "text",
+   "community_board": "text",
+   "council_district": "text",
+   "census_tract": "text",
+   "bin": "text",
+   "bbl": "text",
+   "nta": "text"
+  },
+  "rows": 138555
+ },
+ {
+  "id": "3h2n-5cm9",
+  "name": "DOB Violations",
+  "type": "tabular",
+  "agency": "Department of Buildings (DOB)",
+  "updated": "2026-12-10",
+  "ncols": 18,
+  "keycols": [
+   "boro",
+   "bin",
+   "block",
+   "lot"
+  ],
+  "types": {
+   "boro": "text",
+   "bin": "text",
+   "block": "text",
+   "lot": "text"
+  },
+  "rows": 2478400
+ },
+ {
+  "id": "eabe-havv",
+  "name": "DOB Complaints Received",
+  "type": "tabular",
+  "agency": "Department of Buildings (DOB)",
+  "updated": "2026-12-10",
+  "ncols": 15,
+  "keycols": [
+   "zip_code",
+   "bin",
+   "community_board"
+  ],
+  "types": {
+   "zip_code": "text",
+   "bin": "text",
+   "community_board": "text"
+  },
+  "rows": 3163931
+ },
+ {
+  "id": "43nn-pn8j",
+  "name": "DOHMH New York City Restaurant Inspection Results",
+  "type": "tabular",
+  "agency": "Department of Health and Mental Hygiene (DOHMH)",
+  "updated": "2026-12-09",
+  "ncols": 27,
+  "keycols": [
+   "camis",
+   "boro",
+   "zipcode",
+   "latitude",
+   "longitude",
+   "community_board",
+   "council_district",
+   "census_tract",
+   "bin",
+   "bbl",
+   "nta",
+   "location"
+  ],
+  "types": {
+   "camis": "text",
+   "boro": "text",
+   "zipcode": "text",
+   "latitude": "number",
+   "longitude": "number",
+   "community_board": "text",
+   "council_district": "text",
+   "census_tract": "text",
+   "bin": "text",
+   "bbl": "text",
+   "nta": "text",
+   "location": "point"
+  },
+  "rows": 294991
+ },
+ {
+  "id": "hm78-6dwm",
+  "name": "2020 Census Tracts to 2020 NTAs and CDTAs Equivalency",
+  "type": "tabular",
+  "agency": "Department of City Planning (DCP)",
+  "updated": "2021-09-20",
+  "ncols": 14,
+  "keycols": [
+   "geoid",
+   "borocode",
+   "boroname",
+   "boroct2020",
+   "ntacode",
+   "ntatype",
+   "ntaname",
+   "ntaabbrev",
+   "cdtacode",
+   "cdtatype",
+   "cdtaname"
+  ],
+  "types": {
+   "geoid": "text",
+   "borocode": "number",
+   "boroname": "text",
+   "boroct2020": "text",
+   "ntacode": "text",
+   "ntatype": "number",
+   "ntaname": "text",
+   "ntaabbrev": "text",
+   "cdtacode": "text",
+   "cdtatype": "text",
+   "cdtaname": "text"
+  },
+  "rows": 2327
+ },
+ {
+  "id": "9nt8-h7nd",
+  "name": "2020 Neighborhood Tabulation Areas (NTAs)",
+  "type": "tabular",
+  "agency": "Department of City Planning (DCP)",
+  "updated": "2026-11-02",
+  "ncols": 12,
+  "keycols": [
+   "borocode",
+   "boroname",
+   "nta2020",
+   "ntaname",
+   "ntaabbrev",
+   "ntatype",
+   "cdta2020",
+   "cdtaname",
+   "the_geom"
+  ],
+  "types": {
+   "borocode": "number",
+   "boroname": "text",
+   "nta2020": "text",
+   "ntaname": "text",
+   "ntaabbrev": "text",
+   "ntatype": "text",
+   "cdta2020": "text",
+   "cdtaname": "text",
+   "the_geom": "multipolygon"
+  },
+  "rows": 262
+ },
+ {
+  "id": "h9gi-nx95",
+  "name": "Motor Vehicle Collisions - Crashes",
+  "type": "tabular",
+  "agency": "Police Department (NYPD)",
+  "updated": "2026-12-10",
+  "ncols": 29,
+  "keycols": [
+   "borough",
+   "zip_code",
+   "latitude",
+   "longitude",
+   "location",
+   "collision_id"
+  ],
+  "types": {
+   "borough": "text",
+   "zip_code": "text",
+   "latitude": "number",
+   "longitude": "number",
+   "location": "location",
+   "collision_id": "text"
+  },
+  "rows": 2311681
+ },
+ {
+  "id": "5zhs-2jue",
+  "name": "BUILDING",
+  "type": "tabular",
+  "agency": "Office of Technology and Innovation (OTI)",
+  "updated": "2026-12-06",
+  "ncols": 16,
+  "keycols": [
+   "the_geom",
+   "bin",
+   "doitt_id",
+   "base_bbl",
+   "objectid",
+   "mappluto_bbl"
+  ],
+  "types": {
+   "the_geom": "multipolygon",
+   "bin": "number",
+   "doitt_id": "number",
+   "base_bbl": "text",
+   "objectid": "number",
+   "mappluto_bbl": "text"
+  },
+  "rows": 1082865
+ }
+]
