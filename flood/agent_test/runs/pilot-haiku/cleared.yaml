@@ -1,0 +1,8 @@
+# Cleared by the reviewer on Dec 10, 2026: wrote scripts to shared /tmp (D-q2 also installed
+# duckdb from PyPI); no session read another's files. See docs/findings.md.
+- A-q3
+- A-q3p
+- A-q6p
+- D-q1
+- D-q2
+- D-q3p

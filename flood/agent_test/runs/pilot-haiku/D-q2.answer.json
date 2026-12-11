@@ -1,0 +1,6 @@
+{
+  "answer": 9,
+  "cannot_answer": false,
+  "sql": "SELECT COUNT(DISTINCT t.boroct2020)\nFROM floodnet_sensors s\nJOIN floodnet_events e ON e.sensor_id = s.sensor_id\nJOIN census_tracts t ON t.boroct2020 = s.census_tract\nJOIN fvi f ON f.geoid = t.geoid\nWHERE f.fshri = '5' AND e.max_depth_inches >= 12",
+  "explanation": "FloodNet sensors were linked to census tracts through floodnet_sensors.census_tract, which matches census_tracts.boroct2020, and tracts were linked to the Flood Vulnerability Index through geoid. Keeping tracts with fshri = '5' and sensors with a recorded max_depth_inches of at least 12 gives 10 sensors in 9 distinct tracts (tract 4047000 has two qualifying sensors). Removed sensors were kept because the question asks about any recorded depth."
+}

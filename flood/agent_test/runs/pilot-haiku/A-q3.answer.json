@@ -1,0 +1,6 @@
+{
+  "answer": 47,
+  "cannot_answer": false,
+  "sql": "SELECT count(*) FROM bpts b, deep d WHERE ST_Distance(b.p, d.g) <= 25  -- bpts: buildings WHERE borocd=408 AND subgrade='Y', p = ST_Transform(ST_Point(longitude, latitude), 'EPSG:4326', 'EPSG:2263'); deep: ST_MakeValid(geom) FROM stormwater_zones WHERE scenario='moderate_current' AND sea_level='current' AND flooding_category=2 (run with SET geometry_always_xy = true)",
+  "explanation": "Queens Community District 8 is borocd 408, and 11,054 of its buildings have subgrade = 'Y'. The deep-flooding zone is flooding_category 2 of the moderate_current scenario; category 2 is identified as deep because FloodNet sensors inside it have higher observed depths (median 3.2 in vs 2.4 in for category 1). Building centroids (latitude/longitude) were projected to EPSG:2263 (feet) and counted when their distance to the valid deep-zone geometry is at most 25 ft, giving 47."
+}

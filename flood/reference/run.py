@@ -122,6 +122,35 @@ REFERENCES = [
          mistakes={}),
 ]
 
+# Run 2 (phase 2, step M1): plain-wording variants. Each keeps its original's mistakes.
+# "accepted" are other readings that also count as correct (the reviewer decided on Dec 10);
+# "to_decide" are readings the reviewer has not ruled on yet. Neither is scored as wrong
+# until decided.
+_BASE = {r["id"]: r for r in REFERENCES}
+REFERENCES += [
+    dict(id="q1p", sql="q1p.sql", variant_of="q1",
+         tests=_BASE["q1"]["tests"] + "; 'basement' must be mapped to a column",
+         trap=_BASE["q1"]["trap"] + " 'Basement' is the subgrade flag in the building "
+              "elevation data; PLUTO's bsmtcode is a second reading.",
+         mistakes=_BASE["q1"]["mistakes"],
+         accepted={"PLUTO bsmtcode 1-4 instead of the subgrade flag": "q1p_pluto_basement.sql"}),
+    dict(id="q3p", sql="q3p.sql", variant_of="q3", definition_dependent=True,
+         tests=_BASE["q3"]["tests"] + "; what 'next to' means",
+         trap=_BASE["q3"]["trap"] + " 'Next to' is defined in the spatial layer as the "
+              "centroid within 25 ft; arms without it cannot know that.",
+         mistakes=_BASE["q3"]["mistakes"],
+         accepted={"footprint touches the zone": "q3p_footprint.sql"}),
+    dict(id="q4p", sql="q4p.sql", variant_of="q4",
+         tests=_BASE["q4"]["tests"] + "; the time zone is not named",
+         trap=_BASE["q4"]["trap"], mistakes=_BASE["q4"]["mistakes"]),
+    dict(id="q6p", sql="q6p.sql", variant_of="q6",
+         tests=_BASE["q6"]["tests"] + "; the join by location is not named",
+         trap=_BASE["q6"]["trap"] + " Without the hint, the tract can also be taken from the "
+              "request's tax lot; that reading is accepted and noted.",
+         mistakes=_BASE["q6"]["mistakes"],
+         accepted={"tract from the request's tax lot (bbl -> PLUTO)": "q6p_bbl.sql"}),
+]
+
 
 def value(con, sql: str):
     rel = con.execute(sql)
@@ -149,11 +178,17 @@ def main() -> None:
                            if ref.get("refusal") else answer,
                  "trap": ref["trap"],
                  "likely_wrong_answers": {k: value(con, v) for k, v in ref["mistakes"].items()}}
-        for k in ("alternative_to", "pending"):
+        for k in ("alternative_to", "pending", "variant_of", "definition_dependent"):
             if k in ref:
                 entry[k] = ref[k]
+        for k, label in (("accepted", "accepted_answers"), ("to_decide", "answers_to_decide")):
+            if ref.get(k):
+                entry[label] = {m: {"sql": f"flood/reference/{f}",
+                                    "answer": value(con, (HERE / f).read_text())}
+                                for m, f in ref[k].items()}
         prev = old.get(ref["id"], {})
-        same = prev.get("answer") == entry["answer"] and prev.get("sql_text") == sql
+        same = (prev.get("answer") == entry["answer"] and prev.get("sql_text") == sql
+                and prev.get("accepted_answers") == entry.get("accepted_answers"))
         entry["approved"] = bool(prev.get("approved")) and same
         entry["reviewer_note"] = prev.get("reviewer_note", "")
         entry["sql_text"] = sql

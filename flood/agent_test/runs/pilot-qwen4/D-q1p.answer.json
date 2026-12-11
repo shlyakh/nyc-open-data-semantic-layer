@@ -1,0 +1,6 @@
+{
+  "answer": 149604,
+  "cannot_answer": false,
+  "sql": "-- Homes (residential units) on PFIRM 2015 lots that hold at least one building with a basement.\n-- Aggregate PLUTO first: buildings fan out (many buildings per lot), so unitsres must not be\n-- summed over joined building rows.\nSELECT SUM(p.unitsres) AS homes\nFROM (\n  SELECT p.bbl, p.unitsres\n  FROM pluto p\n  WHERE p.pfirm15_flag = 1              -- 1% annual chance, FEMA 2015 Preliminary FIRM\n    AND EXISTS (                        -- lot has a building with a subgrade space (basement/cellar)\n          SELECT 1 FROM buildings b\n          WHERE b.bbl = p.bbl AND b.subgrade = 'Y'\n        )\n) p",
+  "explanation": "I took the tax lots flagged in FEMA's 2015 Preliminary FIRM (pluto.pfirm15_flag = 1) that also hold at least one building with a subgrade space (buildings.subgrade = 'Y'), which is 24,064 lots. Because a lot can carry many buildings, I filtered PLUTO with an EXISTS subquery instead of joining and summing, then totalled the lots' residential units (unitsres), giving 149,604 homes. (Joining buildings to PLUTO and summing unitsres directly would have inflated this to 486,517 through fan-out.)"
+}

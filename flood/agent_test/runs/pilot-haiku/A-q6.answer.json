@@ -1,0 +1,9 @@
+{
+  "answer": {
+    "tract": "4001903",
+    "count": 59
+  },
+  "cannot_answer": false,
+  "sql": "with f as (select r.unique_key, r.created_date, r.latitude, r.longitude from requests_311 r where (r.complaint_type='Sewer' and r.descriptor='Street Flooding (SJ)') or (r.complaint_type='Sewer Maintenance' and r.descriptor='Flooding on Street')), inr as (select f.unique_key, t.boroct2020, t.ct2020 from f join census_tracts t on ST_Within(ST_Point(f.longitude,f.latitude), t.geom) where f.created_date >= '2026-01-01' and f.created_date < '2026-12-01') select boroct2020, ct2020, count(*) n from inr group by all order by n desc limit 1;",
+  "explanation": "Street flooding requests were identified as complaint_type 'Sewer' with descriptor 'Street Flooding (SJ)' plus complaint_type 'Sewer Maintenance' with descriptor 'Flooding on Street'. I kept requests created from 2026-01-01 up to but not including 2026-12-01 (the timestamps are taken as New York local time), placed each by its latitude/longitude inside the census_tracts polygons with the DuckDB spatial extension, and counted per tract. Tract 4001903 (ct2020 001903) had the most with 59, ahead of 4062000 with 49; 63 in-window requests without coordinates were excluded because they have only a street address and ZIP, no BBL."
+}

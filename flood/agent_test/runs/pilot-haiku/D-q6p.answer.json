@@ -1,0 +1,10 @@
+{
+  "answer": {
+    "census_tract": "4001903",
+    "tract_label": "19.03",
+    "complaints": 59
+  },
+  "cannot_answer": false,
+  "sql": "with sf as (\n  select r.unique_key from requests_311 r\n  where ((r.complaint_type='Sewer' and r.descriptor='Street Flooding (SJ)')\n      or (r.complaint_type='Sewer Maintenance' and r.descriptor='Flooding on Street'))\n    and r.created_date >= TIMESTAMP '2026-01-01' and r.created_date < TIMESTAMP '2026-12-01'\n)\nselect t.boroct2020, any_value(ct.ctlabel) as tract_label, count(distinct sf.unique_key) as n\nfrom sf join request_tract t using(unique_key)\nleft join census_tracts ct using(boroct2020)\ngroup by t.boroct2020 order by n desc limit 1",
+  "explanation": "Street flooding complaints were the Sewer/\"Street Flooding (SJ)\" and Sewer Maintenance/\"Flooding on Street\" descriptors, filtered to created_date from 2026-01-01 through 2026-11-30 (created_date is already New York local time). Each request was assigned to its 2020 census tract via the request_tract bridge, and distinct requests were counted per tract; tract 4001903 (label 19.03) had the most with 59, ahead of 4062000 with 49. Of 4,872 qualifying requests, 63 have no coordinates and no tract, so they are not in any tract count."
+}

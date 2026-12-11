@@ -27,3 +27,27 @@ questions:
       Which 2020 census tract had the most 311 street flooding requests opened from January 1
       to November 30, 2026 (New York time), judged by where each request is located, and how
       many were there?
+
+  # Run 2 (phase 2, step M1): plain wording. Each drops the hint its original gives.
+  # Draft for review, Dec 10, 2026.
+  - id: q1p
+    variant_of: q1
+    text: >-
+      How many homes are on properties in FEMA's 2015 preliminary flood zone that have a
+      building with a basement?
+  - id: q3p
+    variant_of: q3
+    definition_dependent: true
+    text: >-
+      In Queens Community District 8, how many buildings with a basement are next to a
+      deep-flooding zone in the moderate stormwater flood scenario at current sea level?
+  - id: q4p
+    variant_of: q4
+    text: >-
+      On July 6, 2026, how many FloodNet flood events began, and how many 311 complaints about
+      street flooding were made?
+  - id: q6p
+    variant_of: q6
+    text: >-
+      Which census tract had the most 311 complaints about street flooding from January
+      through November 2026, and how many were there?

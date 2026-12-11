@@ -1,0 +1,6 @@
+{
+  "answer": 47,
+  "cannot_answer": false,
+  "sql": "SELECT COUNT(DISTINCT bin) FROM building_stormwater b JOIN buildings u USING (bin) WHERE u.borocd = 408 AND u.subgrade = 'Y' AND b.scenario = 'moderate_current' AND b.flooding_category = 2",
+  "explanation": "Queens Community District 8 is borocd 408. I counted distinct buildings with subgrade = 'Y' whose BES centroid is within 25 ft of the category 2 (deep flooding) zone of moderate_current, using the building_stormwater bridge table. I independently recomputed this from geometry (building centroids transformed to EPSG:2263, ST_DWithin 25 ft against stormwater_sub for moderate_current category 2), and it also gives 47."
+}

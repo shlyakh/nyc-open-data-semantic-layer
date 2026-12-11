@@ -9,8 +9,8 @@
     "examples_only_geopandas": []
   },
   "footprint_stormwater": {
-    "duckdb_rows": 274486,
-    "geopandas_rows": 274486,
+    "duckdb_rows": 274483,
+    "geopandas_rows": 274483,
     "only_duckdb": 0,
     "only_geopandas": 0,
     "identical": true,
@@ -27,8 +27,8 @@
     "examples_only_geopandas": []
   },
   "request_tract": {
-    "duckdb_rows": 208725,
-    "geopandas_rows": 208725,
+    "duckdb_rows": 209124,
+    "geopandas_rows": 209124,
     "only_duckdb": 0,
     "only_geopandas": 0,
     "identical": true,
@@ -53,8 +53,8 @@
     "passes_99_9": true
   },
   "timings": {
-    "duckdb_build_s": 10.3,
-    "geopandas_s": 96.0
+    "duckdb_build_s": 7.4,
+    "geopandas_s": 64.0
   },
   "passed": true
 }

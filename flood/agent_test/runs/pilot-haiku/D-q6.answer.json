@@ -1,0 +1,10 @@
+{
+  "answer": {
+    "census_tract": "4001903",
+    "geoid": "36081001903",
+    "requests": 59
+  },
+  "cannot_answer": false,
+  "sql": "SELECT r.boroct2020, count(*) AS n FROM requests_311 q JOIN request_tract r USING (unique_key) WHERE ((q.complaint_type = 'Sewer' AND q.descriptor = 'Street Flooding (SJ)') OR (q.complaint_type = 'Sewer Maintenance' AND q.descriptor = 'Flooding on Street')) AND q.created_date >= TIMESTAMP '2026-01-01' AND q.created_date < TIMESTAMP '2026-12-01' GROUP BY ALL ORDER BY n DESC LIMIT 5;",
+  "explanation": "Street flooding requests were defined as complaint_type 'Sewer' with descriptor 'Street Flooding (SJ)' plus complaint_type 'Sewer Maintenance' with descriptor 'Flooding on Street', both taken as New York local time (created_date has no zone), filtered to 2026-01-01 through 2026-11-30. Joining these to the request_tract bridge (one tract per request) gives tract 4001903 (GEOID 36081001903) with 59 requests, ahead of 4062000 with 49; a point-in-polygon check against census_tracts geometry gives the same counts, and 4,872 requests in the period (4,809 with coordinates) are the total basis."
+}

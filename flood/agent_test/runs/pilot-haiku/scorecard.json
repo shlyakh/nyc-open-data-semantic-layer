@@ -1,0 +1,502 @@
+{
+  "run_id": "pilot-haiku",
+  "note": "A handful of questions is an illustration, not evidence.",
+  "questions": {
+    "q1": "How many residential units are on tax lots inside FEMA's 2015 preliminary floodplain that have at least one building with a subgrade space (a basement or cellar)?",
+    "q2": "How many census tracts in the highest social vulnerability quintile (FSHRI 5) contain a FloodNet sensor that has recorded a maximum flood depth of 12 inches or more?",
+    "q3": "In Queens Community District 8, how many buildings with a subgrade space have their centroid (the building point in the elevation data) within 25 feet of the deep-flooding zone of the moderate stormwater flood scenario at current sea level?",
+    "q4": "On July 6, 2026, New York time, how many FloodNet flood events began, and how many 311 street flooding requests were opened?",
+    "q5": "Which five census tracts have the highest rainfall flood vulnerability index?",
+    "q6": "Which 2020 census tract had the most 311 street flooding requests opened from January 1 to November 30, 2026 (New York time), judged by where each request is located, and how many were there?",
+    "q1p": "How many homes are on properties in FEMA's 2015 preliminary flood zone that have a building with a basement?",
+    "q3p": "In Queens Community District 8, how many buildings with a basement are next to a deep-flooding zone in the moderate stormwater flood scenario at current sea level?",
+    "q4p": "On July 6, 2026, how many FloodNet flood events began, and how many 311 complaints about street flooding were made?",
+    "q6p": "Which census tract had the most 311 complaints about street flooding from January through November 2026, and how many were there?"
+  },
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "arms": {
+    "A": {
+      "label": "no layers",
+      "sessions": 10,
+      "questions": 9,
+      "correct": 8,
+      "definition_dependent": {
+        "questions": 1,
+        "correct": 1
+      },
+      "sessions_correct": 9,
+      "wall_seconds": 609.3,
+      "cost_usd": 0.09,
+      "turns": 84
+    },
+    "D": {
+      "label": "both layers",
+      "sessions": 10,
+      "questions": 9,
+      "correct": 9,
+      "definition_dependent": {
+        "questions": 1,
+        "correct": 1
+      },
+      "sessions_correct": 10,
+      "wall_seconds": 224.1,
+      "cost_usd": 0.06,
+      "turns": 95
+    }
+  },
+  "by_question": [
+    {
+      "arm": "A",
+      "question": "q1",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "A",
+      "question": "q1p",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "A",
+      "question": "q2",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "A",
+      "question": "q3",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "A",
+      "question": "q3p",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": true
+    },
+    {
+      "arm": "A",
+      "question": "q4",
+      "outcome": "wrong",
+      "agreement": "1/1",
+      "runs": [
+        "wrong"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "A",
+      "question": "q4p",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "A",
+      "question": "q5",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "A",
+      "question": "q6",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "A",
+      "question": "q6p",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "D",
+      "question": "q1",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "D",
+      "question": "q1p",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "D",
+      "question": "q2",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "D",
+      "question": "q3",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "D",
+      "question": "q3p",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": true
+    },
+    {
+      "arm": "D",
+      "question": "q4",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "D",
+      "question": "q4p",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "D",
+      "question": "q5",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "D",
+      "question": "q6",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "D",
+      "question": "q6p",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    }
+  ],
+  "sessions": [
+    {
+      "session": "A-q1",
+      "arm": "A",
+      "question": "q1",
+      "wall_seconds": 22.1,
+      "cost_usd": 0.00503172,
+      "turns": 9,
+      "model": "claude-haiku-5-5",
+      "answer": 149604,
+      "outcome": "correct"
+    },
+    {
+      "session": "A-q1p",
+      "arm": "A",
+      "question": "q1p",
+      "wall_seconds": 20.9,
+      "cost_usd": 0.00465793,
+      "turns": 9,
+      "model": "claude-haiku-5-5",
+      "answer": 149604,
+      "outcome": "correct"
+    },
+    {
+      "session": "A-q2",
+      "arm": "A",
+      "question": "q2",
+      "wall_seconds": 23.7,
+      "cost_usd": 0.005275170000000002,
+      "turns": 10,
+      "model": "claude-haiku-5-5",
+      "answer": 9,
+      "outcome": "correct"
+    },
+    {
+      "session": "A-q3",
+      "arm": "A",
+      "question": "q3",
+      "wall_seconds": 139.2,
+      "cost_usd": 0.01439972,
+      "turns": 2,
+      "model": "claude-haiku-5-5",
+      "answer": 47,
+      "outcome": "correct"
+    },
+    {
+      "session": "A-q3p",
+      "arm": "A",
+      "question": "q3p",
+      "wall_seconds": 259.2,
+      "cost_usd": 0.024771929999999998,
+      "turns": 3,
+      "model": "claude-haiku-5-5",
+      "answer": 48,
+      "outcome": "correct",
+      "matched": "footprint touches the zone"
+    },
+    {
+      "session": "A-q4",
+      "arm": "A",
+      "question": "q4",
+      "wall_seconds": 27.8,
+      "cost_usd": 0.0058701,
+      "turns": 10,
+      "model": "claude-haiku-5-5",
+      "answer": {
+        "floodnet_flood_events_started": 39,
+        "311_street_flooding_requests": 194
+      },
+      "outcome": "wrong",
+      "suggested_cause": "counted only 'Street Flooding (SJ)'",
+      "cause": null
+    },
+    {
+      "session": "A-q4p",
+      "arm": "A",
+      "question": "q4p",
+      "wall_seconds": 21.4,
+      "cost_usd": 0.00447346,
+      "turns": 9,
+      "model": "claude-haiku-5-5",
+      "answer": {
+        "floodnet_flood_events_started": 39,
+        "311_street_flooding_complaints": 233
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "A-q5",
+      "arm": "A",
+      "question": "q5",
+      "wall_seconds": 28.6,
+      "cost_usd": 0.006012719999999999,
+      "turns": 10,
+      "model": "claude-haiku-5-5",
+      "answer": null,
+      "outcome": "correct"
+    },
+    {
+      "session": "A-q6",
+      "arm": "A",
+      "question": "q6",
+      "wall_seconds": 36.4,
+      "cost_usd": 0.011725910000000003,
+      "turns": 12,
+      "model": "claude-haiku-5-5",
+      "answer": {
+        "tract": "4001903",
+        "count": 59
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "A-q6p",
+      "arm": "A",
+      "question": "q6p",
+      "wall_seconds": 30.0,
+      "cost_usd": 0.0059657799999999995,
+      "turns": 10,
+      "model": "claude-haiku-5-5",
+      "answer": {
+        "census_tract": "36081001903",
+        "complaints": 59
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q1",
+      "arm": "D",
+      "question": "q1",
+      "wall_seconds": 21.4,
+      "cost_usd": 0.005758130000000002,
+      "turns": 9,
+      "model": "claude-haiku-5-5",
+      "answer": 149604,
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q1p",
+      "arm": "D",
+      "question": "q1p",
+      "wall_seconds": 21.2,
+      "cost_usd": 0.00558153,
+      "turns": 10,
+      "model": "claude-haiku-5-5",
+      "answer": 149604,
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q2",
+      "arm": "D",
+      "question": "q2",
+      "wall_seconds": 39.4,
+      "cost_usd": 0.00867814,
+      "turns": 13,
+      "model": "claude-haiku-5-5",
+      "answer": 9,
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q3",
+      "arm": "D",
+      "question": "q3",
+      "wall_seconds": 19.2,
+      "cost_usd": 0.00545453,
+      "turns": 9,
+      "model": "claude-haiku-5-5",
+      "answer": 47,
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q3p",
+      "arm": "D",
+      "question": "q3p",
+      "wall_seconds": 17.7,
+      "cost_usd": 0.0045284800000000005,
+      "turns": 8,
+      "model": "claude-haiku-5-5",
+      "answer": 47,
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q4",
+      "arm": "D",
+      "question": "q4",
+      "wall_seconds": 18.5,
+      "cost_usd": 0.00573902,
+      "turns": 8,
+      "model": "claude-haiku-5-5",
+      "answer": {
+        "floodnet_events_started": 39,
+        "311_street_flooding_requests": 233
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q4p",
+      "arm": "D",
+      "question": "q4p",
+      "wall_seconds": 18.8,
+      "cost_usd": 0.007470190000000001,
+      "turns": 8,
+      "model": "claude-haiku-5-5",
+      "answer": {
+        "floodnet_events_started": 39,
+        "street_flooding_311_complaints": 233
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q5",
+      "arm": "D",
+      "question": "q5",
+      "wall_seconds": 17.6,
+      "cost_usd": 0.00457218,
+      "turns": 8,
+      "model": "claude-haiku-5-5",
+      "answer": null,
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q6",
+      "arm": "D",
+      "question": "q6",
+      "wall_seconds": 27.6,
+      "cost_usd": 0.00784805,
+      "turns": 12,
+      "model": "claude-haiku-5-5",
+      "answer": {
+        "census_tract": "4001903",
+        "geoid": "36081001903",
+        "requests": 59
+      },
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q6p",
+      "arm": "D",
+      "question": "q6p",
+      "wall_seconds": 22.7,
+      "cost_usd": 0.00661879,
+      "turns": 10,
+      "model": "claude-haiku-5-5",
+      "answer": {
+        "census_tract": "4001903",
+        "tract_label": "19.03",
+        "complaints": 59
+      },
+      "outcome": "correct"
+    }
+  ]
+}

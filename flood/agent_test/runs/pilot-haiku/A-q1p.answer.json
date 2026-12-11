@@ -1,0 +1,6 @@
+{
+  "answer": 149604,
+  "cannot_answer": false,
+  "sql": "SELECT SUM(p.unitsres) AS homes\nFROM pluto p\nWHERE p.pfirm15_flag = 1\n  AND p.bbl IN (SELECT bbl FROM buildings WHERE subgrade = 'Y');",
+  "explanation": "PLUTO parcels flagged pfirm15_flag=1 (FEMA 2015 preliminary FIRM flood zone) were matched on BBL to buildings with subgrade='Y' (a basement). The residential units (unitsres) on those parcels were summed: 24,064 properties, 149,604 homes."
+}

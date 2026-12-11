@@ -1,0 +1,6 @@
+{
+  "answer": 149604,
+  "cannot_answer": false,
+  "sql": "WITH lots AS (SELECT DISTINCT p.bbl, p.unitsres FROM flood.main.pluto p JOIN flood.main.buildings b ON b.bbl = p.bbl WHERE p.pfirm15_flag = 1 AND b.subgrade = 'Y') SELECT SUM(unitsres) AS homes FROM lots",
+  "explanation": "Properties in the 2015 preliminary FEMA floodplain are PLUTO lots with pfirm15_flag = 1, and a building with a basement is a BES building with subgrade = 'Y'. I joined buildings to pluto on bbl, kept distinct lots that have at least one subgrade building, and summed unitsres (residential units) over those lots to avoid double counting from the one-to-many join. That gives 149,604 homes across 24,064 lots."
+}

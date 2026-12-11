@@ -1,0 +1,9 @@
+{
+  "answer": {
+    "floodnet_flood_events_started": 39,
+    "311_street_flooding_requests": 194
+  },
+  "cannot_answer": false,
+  "sql": "SELECT count(*) FROM floodnet_events WHERE (flood_start_time AT TIME ZONE 'America/New_York')::DATE = DATE '2026-07-06';\nSELECT count(*) FROM requests_311 WHERE descriptor = 'Street Flooding (SJ)' AND created_date::DATE = DATE '2026-07-06';",
+  "explanation": "FloodNet flood events were counted by converting flood_start_time (timestamptz) to America/New_York wall-clock date and matching 2026-07-06, giving 39. 311 street flooding requests were counted as requests_311 rows with descriptor \"Street Flooding (SJ)\" whose created_date (naive, treated as New York local time) falls on 2026-07-06, giving 194; if \"Flooding on Street\" (39 more rows that day under Sewer Maintenance) is also counted, the total would be 233."
+}

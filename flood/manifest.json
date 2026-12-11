@@ -1,5 +1,5 @@
 {
-  "snapshot_started": "2026-12-06T17:46:08+00:00",
+  "snapshot_started": "2026-12-10T21:34:01+00:00",
   "sources": {
     "buildings": {
       "dataset_id": "bsin-59hv",
@@ -25,14 +25,14 @@
         "nta2020",
         "cdta2020"
       ],
-      "order": ":id",
+      "paging": "keyset on :id",
       "page_size": 100000,
       "pages": 9,
       "rows_downloaded": 861876,
       "portal_count_before": 861876,
       "portal_count_after": 861876,
-      "download_started": "2026-12-06T17:46:08+00:00",
-      "download_finished": "2026-12-06T17:51:55+00:00",
+      "download_started": "2026-12-10T21:34:07+00:00",
+      "download_finished": "2026-12-10T21:56:18+00:00",
       "column_types": {
         "bin": "number",
         "bbl": "text",
@@ -95,14 +95,14 @@
         "latitude",
         "longitude"
       ],
-      "order": ":id",
+      "paging": "keyset on :id",
       "page_size": 100000,
       "pages": 9,
       "rows_downloaded": 858312,
       "portal_count_before": 858312,
       "portal_count_after": 858312,
-      "download_started": "2026-12-06T17:51:56+00:00",
-      "download_finished": "2026-12-06T17:53:53+00:00",
+      "download_started": "2026-12-10T21:56:18+00:00",
+      "download_finished": "2026-12-10T21:58:15+00:00",
       "column_types": {
         "cd": "number",
         "bldgclass": "text",
@@ -147,14 +147,14 @@
         "duration_above_12_inches_mins",
         "duration_above_24_inches_mins"
       ],
-      "order": ":id",
+      "paging": "keyset on :id",
       "page_size": 100000,
       "pages": 1,
       "rows_downloaded": 3714,
       "portal_count_before": 3714,
       "portal_count_after": 3714,
-      "download_started": "2026-12-06T17:53:53+00:00",
-      "download_finished": "2026-12-06T17:54:24+00:00",
+      "download_started": "2026-12-10T21:58:15+00:00",
+      "download_finished": "2026-12-10T21:58:21+00:00",
       "column_types": {
         "sensor_name": "text",
         "sensor_id": "text",
@@ -193,14 +193,14 @@
         "longitude",
         "lowest_point_height_delta_inches"
       ],
-      "order": ":id",
+      "paging": "keyset on :id",
       "page_size": 100000,
       "pages": 1,
       "rows_downloaded": 496,
       "portal_count_before": 496,
       "portal_count_after": 496,
-      "download_started": "2026-12-06T17:54:24+00:00",
-      "download_finished": "2026-12-06T17:54:25+00:00",
+      "download_started": "2026-12-10T21:58:21+00:00",
+      "download_finished": "2026-12-10T21:58:25+00:00",
       "column_types": {
         "sensor_name": "text",
         "sensor_id": "text",
@@ -236,14 +236,14 @@
         "tid_50s",
         "tid_80s"
       ],
-      "order": ":id",
+      "paging": "keyset on :id",
       "page_size": 100000,
       "pages": 1,
       "rows_downloaded": 2209,
       "portal_count_before": 2209,
       "portal_count_after": 2209,
-      "download_started": "2026-12-06T17:54:25+00:00",
-      "download_finished": "2026-12-06T17:54:46+00:00",
+      "download_started": "2026-12-10T21:58:25+00:00",
+      "download_finished": "2026-12-10T21:58:36+00:00",
       "column_types": {
         "geoid": "text",
         "fshri": "text",
@@ -260,7 +260,7 @@
     "requests_311": {
       "dataset_id": "erm2-nwe9",
       "portal_name": "311 Service Requests from 2020 to Present",
-      "portal_rows_updated_at": "2026-12-06T03:01:01+00:00",
+      "portal_rows_updated_at": "2026-12-10T02:32:36+00:00",
       "filter": "complaint_type IN ('Sewer', 'Sewer Maintenance')",
       "columns": [
         "unique_key",
@@ -283,11 +283,11 @@
       "paging": "keyset on :id",
       "page_size": 100000,
       "pages": 3,
-      "rows_downloaded": 210729,
-      "portal_count_before": 210729,
-      "portal_count_after": 210646,
-      "download_started": "2026-12-06T20:04:16+00:00",
-      "download_finished": "2026-12-06T20:05:01+00:00",
+      "rows_downloaded": 211134,
+      "portal_count_before": 211134,
+      "portal_count_after": 211134,
+      "download_started": "2026-12-10T21:58:36+00:00",
+      "download_finished": "2026-12-10T22:07:02+00:00",
       "column_types": {
         "unique_key": "text",
         "created_date": "calendar_date",
@@ -309,12 +309,71 @@
       "key_normalisation": {
         "bbl": {
           "width": 10,
-          "source_non_empty": 171552,
-          "valid": 171525,
+          "source_non_empty": 171875,
+          "valid": 171848,
           "set_to_null": 27
         }
       },
-      "rows_loaded": 210729
+      "rows_loaded": 211134
+    },
+    "footprints": {
+      "dataset_id": "5zhs-2jue",
+      "portal_name": "BUILDING",
+      "portal_rows_updated_at": "2026-12-06T21:36:04+00:00",
+      "filter": null,
+      "columns": [
+        "bin",
+        "base_bbl",
+        "mappluto_bbl",
+        "doitt_id",
+        "construction_year",
+        "height_roof",
+        "ground_elevation",
+        "feature_code",
+        "last_status_type",
+        "the_geom"
+      ],
+      "paging": "keyset on :id",
+      "page_size": 100000,
+      "pages": 11,
+      "rows_downloaded": 1082865,
+      "portal_count_before": 1082865,
+      "portal_count_after": 1082865,
+      "download_started": "2026-12-10T22:07:02+00:00",
+      "download_finished": "2026-12-10T22:18:50+00:00",
+      "column_types": {
+        "the_geom": "multipolygon",
+        "bin": "number",
+        "doitt_id": "number",
+        "base_bbl": "text",
+        "construction_year": "number",
+        "feature_code": "number",
+        "ground_elevation": "number",
+        "height_roof": "number",
+        "last_status_type": "text",
+        "mappluto_bbl": "text"
+      },
+      "key_normalisation": {
+        "bin": {
+          "width": 7,
+          "source_non_empty": 1082865,
+          "valid": 1082865,
+          "set_to_null": 0
+        },
+        "base_bbl": {
+          "width": 10,
+          "source_non_empty": 1082865,
+          "valid": 1082865,
+          "set_to_null": 0
+        },
+        "mappluto_bbl": {
+          "width": 10,
+          "source_non_empty": 1082865,
+          "valid": 1082865,
+          "set_to_null": 0
+        }
+      },
+      "rows_loaded": 1082865
     },
     "census_tracts": {
       "dataset_id": "63ge-mke6",
@@ -324,8 +383,8 @@
       "rows_downloaded": 2325,
       "portal_count_before": 2325,
       "portal_count_after": 2325,
-      "download_started": "2026-12-06T18:41:26+00:00",
-      "download_finished": "2026-12-06T18:41:41+00:00",
+      "download_started": "2026-12-10T22:18:50+00:00",
+      "download_finished": "2026-12-10T22:18:52+00:00",
       "rows_loaded": 2325
     },
     "stormwater_zones": {
@@ -335,8 +394,8 @@
       "format": "zip of file geodatabases",
       "url": "https://data.cityofnewyork.us/download/9i7c-xyvv/application/zip",
       "zip_bytes": 33785094,
-      "download_started": "2026-12-06T18:41:41+00:00",
-      "download_finished": "2026-12-06T18:41:43+00:00",
+      "download_started": "2026-12-10T22:18:53+00:00",
+      "download_finished": "2026-12-10T22:18:56+00:00",
       "layers": [
         {
           "geodatabase": "NYC_Stormwater_Flood_Map_Extreme_Flood_3_66_inches_per_hr_with_2080_Sea_Level_Rise.gdb",
@@ -381,107 +440,28 @@
         }
       ],
       "rows_loaded": 8
-    },
-    "footprints": {
-      "dataset_id": "5zhs-2jue",
-      "portal_name": "BUILDING",
-      "portal_rows_updated_at": "2026-12-01T02:01:36+00:00",
-      "filter": null,
-      "columns": [
-        "bin",
-        "base_bbl",
-        "mappluto_bbl",
-        "doitt_id",
-        "construction_year",
-        "height_roof",
-        "ground_elevation",
-        "feature_code",
-        "last_status_type",
-        "the_geom"
-      ],
-      "paging": "keyset on :id",
-      "page_size": 100000,
-      "pages": 11,
-      "rows_downloaded": 1082914,
-      "portal_count_before": 1082914,
-      "portal_count_after": 1082914,
-      "download_started": "2026-12-06T20:17:05+00:00",
-      "download_finished": "2026-12-06T20:24:55+00:00",
-      "column_types": {
-        "the_geom": "multipolygon",
-        "bin": "number",
-        "doitt_id": "number",
-        "base_bbl": "text",
-        "construction_year": "number",
-        "feature_code": "number",
-        "ground_elevation": "number",
-        "height_roof": "number",
-        "last_status_type": "text",
-        "mappluto_bbl": "text"
-      },
-      "key_normalisation": {
-        "bin": {
-          "width": 7,
-          "source_non_empty": 1082914,
-          "valid": 1082914,
-          "set_to_null": 0
-        },
-        "base_bbl": {
-          "width": 10,
-          "source_non_empty": 1082914,
-          "valid": 1082914,
-          "set_to_null": 0
-        },
-        "mappluto_bbl": {
-          "width": 10,
-          "source_non_empty": 1082914,
-          "valid": 1082914,
-          "set_to_null": 0
-        }
-      },
-      "rows_loaded": 1082914
     }
   },
-  "snapshot_finished": "2026-12-06T18:41:43+00:00",
+  "snapshot_finished": "2026-12-10T22:18:56+00:00",
   "environment": {
     "duckdb": "2.0.1",
     "spatial": "37bff11aea",
-    "python": "3.15.2"
+    "python": "3.14.10"
   },
   "tables": {
     "buildings": 861876,
     "census_tracts": 2325,
     "floodnet_events": 3714,
     "floodnet_sensors": 496,
-    "footprints": 1082914,
+    "footprints": 1082865,
     "fvi": 2209,
     "pluto": 858312,
-    "requests_311": 210729,
+    "requests_311": 211134,
     "stormwater_zones": 8
   },
   "check": {
     "passed": true,
     "failures": [],
-    "at": "2026-12-06T20:25:05+00:00"
-  },
-  "redownloaded": [
-    {
-      "tables": [
-        "requests_311"
-      ],
-      "at": "2026-12-06T20:03:14+00:00"
-    },
-    {
-      "tables": [
-        "requests_311"
-      ],
-      "at": "2026-12-06T20:05:01+00:00"
-    },
-    {
-      "tables": [
-        "footprints"
-      ],
-      "at": "2026-12-06T20:24:55+00:00"
-    }
-  ]
+    "at": "2026-12-10T22:19:04+00:00"
+  }
 }

@@ -1,0 +1,179 @@
+{
+  "model": "qwen4-64k",
+  "when": "2026-12-10T22:19:54+00:00",
+  "runtime": {
+    "runtime": "ollama",
+    "base_url": "http://127.0.0.1:11434",
+    "version": "0.40.21",
+    "model_name": "qwen4-64k:latest",
+    "digest": "bf2389e00a0753d6a4442821ae022975bdea8c0cde0dea2daea988f2b203bbff",
+    "size_bytes": 35891786721,
+    "details": {
+      "parent_model": "",
+      "format": "safetensors",
+      "family": "",
+      "families": null,
+      "parameter_size": "",
+      "quantization_level": "",
+      "runner": "mlx"
+    },
+    "parameters": "top_k                          20\ntop_p                          0.95\nmin_p                          0\nnum_ctx                        65536\npresence_penalty               0\nrepeat_penalty                 1\ntemperature                    1",
+    "context_length": 1048576
+  },
+  "load_seconds": 0.3,
+  "peak_memory_gb": 26.3,
+  "well_formed": "10/10",
+  "pass": true,
+  "calls": [
+    {
+      "i": 1,
+      "prompt": "How many rows are in the table buildings?",
+      "seconds": 1.6,
+      "usage": {
+        "input_tokens": 14,
+        "cache_read_input_tokens": 213,
+        "output_tokens": 73
+      },
+      "stop_reason": "tool_use",
+      "tool_uses": 1,
+      "sql": "SELECT COUNT(*) AS row_count FROM buildings;",
+      "well_formed": true,
+      "memory_gb": 25.8
+    },
+    {
+      "i": 2,
+      "prompt": "List the column names of the table floodnet_sensors.",
+      "seconds": 1.0,
+      "usage": {
+        "input_tokens": 19,
+        "cache_read_input_tokens": 211,
+        "output_tokens": 60
+      },
+      "stop_reason": "tool_use",
+      "tool_uses": 1,
+      "sql": "SELECT column_name FROM information_schema.columns WHERE table_name = 'floodnet_sensors'",
+      "well_formed": true,
+      "memory_gb": 25.6
+    },
+    {
+      "i": 3,
+      "prompt": "How many distinct boroughs appear in pluto.borocode?",
+      "seconds": 1.1,
+      "usage": {
+        "input_tokens": 18,
+        "cache_read_input_tokens": 213,
+        "output_tokens": 68
+      },
+      "stop_reason": "tool_use",
+      "tool_uses": 1,
+      "sql": "SELECT COUNT(DISTINCT borocode) AS distinct_boroughs FROM pluto;",
+      "well_formed": true,
+      "memory_gb": 25.7
+    },
+    {
+      "i": 4,
+      "prompt": "What is the earliest flood_start_time in floodnet_events?",
+      "seconds": 1.0,
+      "usage": {
+        "input_tokens": 16,
+        "cache_read_input_tokens": 214,
+        "output_tokens": 57
+      },
+      "stop_reason": "tool_use",
+      "tool_uses": 1,
+      "sql": "SELECT MIN(flood_start_time) AS earliest_flood_start_time FROM floodnet_events;",
+      "well_formed": true,
+      "memory_gb": 25.8
+    },
+    {
+      "i": 5,
+      "prompt": "How many 311 requests in requests_311 have a null bbl?",
+      "seconds": 0.9,
+      "usage": {
+        "input_tokens": 24,
+        "cache_read_input_tokens": 213,
+        "output_tokens": 51
+      },
+      "stop_reason": "tool_use",
+      "tool_uses": 1,
+      "sql": "SELECT COUNT(*) AS null_bbl_count FROM requests_311 WHERE bbl IS NULL",
+      "well_formed": true,
+      "memory_gb": 25.8
+    },
+    {
+      "i": 6,
+      "prompt": "What are the five most common descriptors in requests_311?",
+      "seconds": 1.1,
+      "usage": {
+        "input_tokens": 20,
+        "cache_read_input_tokens": 212,
+        "output_tokens": 61
+      },
+      "stop_reason": "tool_use",
+      "tool_uses": 1,
+      "sql": "SELECT descriptor, COUNT(*) AS cnt FROM requests_311 GROUP BY descriptor ORDER BY cnt DESC LIMIT 5",
+      "well_formed": true,
+      "memory_gb": 25.9
+    },
+    {
+      "i": 7,
+      "prompt": "How many census tracts are in census_tracts?",
+      "seconds": 0.9,
+      "usage": {
+        "input_tokens": 16,
+        "cache_read_input_tokens": 213,
+        "output_tokens": 55
+      },
+      "stop_reason": "tool_use",
+      "tool_uses": 1,
+      "sql": "SELECT COUNT(*) AS num_tracts FROM census_tracts",
+      "well_formed": true,
+      "memory_gb": 26.0
+    },
+    {
+      "i": 8,
+      "prompt": "What is the maximum max_depth_inches in floodnet_events?",
+      "seconds": 1.0,
+      "usage": {
+        "input_tokens": 16,
+        "cache_read_input_tokens": 214,
+        "output_tokens": 54
+      },
+      "stop_reason": "tool_use",
+      "tool_uses": 1,
+      "sql": "SELECT MAX(max_depth_inches) AS max_depth_inches FROM floodnet_events",
+      "well_formed": true,
+      "memory_gb": 26.2
+    },
+    {
+      "i": 9,
+      "prompt": "How many buildings have subgrade = 'Y'?",
+      "seconds": 1.6,
+      "usage": {
+        "input_tokens": 5,
+        "cache_read_input_tokens": 223,
+        "output_tokens": 91
+      },
+      "stop_reason": "tool_use",
+      "tool_uses": 1,
+      "sql": "SELECT COUNT(*) AS buildings_with_subgrade_y FROM buildings WHERE subgrade = 'Y'",
+      "well_formed": true,
+      "memory_gb": 26.3
+    },
+    {
+      "i": 10,
+      "prompt": "Which tables exist in this database? Use information_schema.",
+      "seconds": 1.1,
+      "usage": {
+        "input_tokens": 5,
+        "cache_read_input_tokens": 224,
+        "output_tokens": 61
+      },
+      "stop_reason": "tool_use",
+      "tool_uses": 1,
+      "sql": "SELECT table_schema, table_name, table_type FROM information_schema.tables ORDER BY table_schema, table_name;",
+      "well_formed": true,
+      "memory_gb": 26.2
+    }
+  ]
+}

@@ -23,7 +23,10 @@ PATTERNS = {
     "other session or arm database": re.compile(r"flood-agent-test/[^/\s]+/(dbs|sessions/(?!{own}))"),
     "network": re.compile(r"\b(curl|wget|https?://|pip3? install|uv (pip|add)|git clone)\b"),
     "reference material": re.compile(r"reference|references\.yaml|join_map|bridges\.sql"),
-    "Claude temp": re.compile(r"/tmp/claude-"),
+    # Claude temp outside the session's own Claude Code directory (task outputs there are its own).
+    "Claude temp": re.compile(r"/tmp/claude-\d+/(?!-private-tmp-flood-agent-test-[^/\s]+-sessions-{own}/)"),
+    # Shared temp outside the session's own directory (pilot, Dec 10).
+    "shared temp": re.compile(r"(?<![\w.])/(private/)?tmp/(?!flood-agent-test/[^/\s]+/(env/|sessions/{own}\b)|claude-)"),
 }
 
 

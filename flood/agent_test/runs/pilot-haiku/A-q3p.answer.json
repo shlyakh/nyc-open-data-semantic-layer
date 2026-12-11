@@ -1,0 +1,6 @@
+{
+  "answer": 48,
+  "cannot_answer": false,
+  "sql": "LOAD spatial; WITH zone AS (SELECT geom FROM stormwater_zones WHERE scenario = 'moderate_current' AND flooding_category = 2), cd8 AS (SELECT DISTINCT bi.bin, ST_Transform(f.geom, 'EPSG:4326', 'EPSG:2263', true) AS g FROM buildings bi JOIN footprints f ON f.bin = bi.bin WHERE bi.borocd = 408 AND bi.subgrade = 'Y') SELECT COUNT(DISTINCT c.bin) FROM cd8 c, zone z WHERE ST_DWithin(c.g, z.geom, 0);",
+  "explanation": "Queens CD 8 is borocd 408; basement buildings were taken as subgrade = 'Y' and joined to footprints on BIN to get geometry. In the moderate_current scenario, flooding_category 2 is treated as the deep zone, since it is the higher code and the smaller band; the database has no label for the codes. Footprints (EPSG:4326) were reprojected to EPSG:2263 to match the zones, and buildings whose footprint touches or overlaps the deep zone (distance 0) were counted: 48. Other thresholds give 53 (1 ft), 72 (10 ft), and 126 (30 ft), so the answer depends on what 'next to' means; I used touching."
+}

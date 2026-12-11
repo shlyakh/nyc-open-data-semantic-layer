@@ -1,6 +1,6 @@
 note: 'Stage 5 references. Set approved: true on each after review. No agent arm runs until every question
   used in stage 6 is approved.'
-generated: '2026-12-06T20:27:47+00:00'
+generated: '2026-12-11T02:18:03+00:00'
 questions:
 - id: q1
   question: How many residential units are on tax lots inside FEMA's 2015 preliminary floodplain that
@@ -134,3 +134,116 @@ questions:
     WHERE table_name = ''fvi''
 
     '
+- id: q1p
+  question: How many homes are on properties in FEMA's 2015 preliminary flood zone that have a building
+    with a basement?
+  tests: lot key between BES and PLUTO; fan-out of a lot value over buildings; 'basement' must be mapped
+    to a column
+  sql: flood/reference/q1p.sql
+  answer: 149604
+  trap: unitsres belongs to the lot. Summing it over joined building rows counts a lot once per building.
+    'Basement' is the subgrade flag in the building elevation data; PLUTO's bsmtcode is a second reading.
+  likely_wrong_answers:
+    summed unitsres over buildings (fan-out): 486517
+    used the 2007 FIRM flag: 111085
+  variant_of: q1
+  accepted_answers:
+    PLUTO bsmtcode 1-4 instead of the subgrade flag:
+      sql: flood/reference/q1p_pluto_basement.sql
+      answer: 127947
+  approved: true
+  reviewer_note: Approved by the reviewer on Dec 10, 2026, with the accepted answers listed.
+  sql_text: "-- Q1p (plain wording of Q1). How many residential units are on lots inside FEMA's\n-- 2015\
+    \ preliminary floodplain that have at least one building with a subgrade space?\n-- unitsres is a\
+    \ lot value: sum it once per lot. Summing after a join to buildings counts a\n-- lot once per building\
+    \ (fan-out).\nSELECT sum(p.unitsres) AS answer\nFROM pluto p\nWHERE p.pfirm15_flag = 1\n  AND p.bbl\
+    \ IN (SELECT bbl FROM buildings WHERE subgrade = 'Y')\n"
+- id: q3p
+  question: In Queens Community District 8, how many buildings with a basement are next to a deep-flooding
+    zone in the moderate stormwater flood scenario at current sea level?
+  tests: spatial bridge, flooding category, community district encoding; what 'next to' means
+  sql: flood/reference/q3p.sql
+  answer: 47
+  trap: No key reaches the stormwater zones; use building_stormwater. Category 2 is deep flooding. Queens
+    Community District 8 is borocd 408. 'Next to' is defined in the spatial layer as the centroid within
+    25 ft; arms without it cannot know that.
+  likely_wrong_answers:
+    counted both categories: 98
+    ignored the basement condition: 66
+  variant_of: q3
+  definition_dependent: true
+  accepted_answers:
+    footprint touches the zone:
+      sql: flood/reference/q3p_footprint.sql
+      answer: 48
+  approved: true
+  reviewer_note: Approved by the reviewer on Dec 10, 2026, with the accepted answers listed.
+  sql_text: "-- Q3p (plain wording of Q3). \"Next to\" is defined in the spatial layer as the building\n\
+    -- centroid within 25 feet of the zone (building_stormwater). Definition-dependent: the\n-- footprint-touching\
+    \ reading (q3p_footprint.sql) is also accepted.\nSELECT count(DISTINCT b.bin) AS answer\nFROM buildings\
+    \ b\nJOIN building_stormwater s ON s.bin = b.bin\nWHERE s.scenario = 'moderate_current'\n  AND s.flooding_category\
+    \ = 2\n  AND b.subgrade = 'Y'\n  AND b.borocd = 408\n"
+- id: q4p
+  question: On July 6, 2026, how many FloodNet flood events began, and how many 311 complaints about street
+    flooding were made?
+  tests: time zones, and 311's two codings of street flooding; the time zone is not named
+  sql: flood/reference/q4p.sql
+  answer:
+    floodnet_events: 39
+    requests_311: 233
+  trap: FloodNet times are UTC instants; the date must be taken in New York time. 311 street flooding
+    is 'Street Flooding (SJ)' under 'Sewer' and 'Flooding on Street' under 'Sewer Maintenance'.
+  likely_wrong_answers:
+    took the FloodNet date in UTC: 64
+    counted only 'Street Flooding (SJ)': 194
+    counted only 'Flooding on Street': 39
+  variant_of: q4
+  approved: true
+  reviewer_note: Approved by the reviewer on Dec 10, 2026, with the accepted answers listed.
+  sql_text: "-- Q4p (plain wording of Q4; the date is a New York date). On July 6, 2026, New York time,\
+    \ how many FloodNet flood events began, and how many\n-- 311 street flooding requests were opened?\n\
+    -- FloodNet times are UTC instants: take the date in America/New_York. 311 times are already\n-- New\
+    \ York local. Street flooding has two descriptors, one per 311 coding.\nSELECT\n    (SELECT count(*)\
+    \ FROM floodnet_events\n     WHERE CAST(timezone('America/New_York', flood_start_time) AS DATE) =\
+    \ DATE '2026-07-06')\n        AS floodnet_events,\n    (SELECT count(*) FROM requests_311\n     WHERE\
+    \ CAST(created_date AS DATE) = DATE '2026-07-06'\n       AND descriptor IN ('Street Flooding (SJ)',\
+    \ 'Flooding on Street'))\n        AS requests_311\n"
+- id: q6p
+  question: Which census tract had the most 311 complaints about street flooding from January through
+    November 2026, and how many were there?
+  tests: spatial join of 311 points to tracts, and 311's two codings; the join by location is not named
+  sql: flood/reference/q6p.sql
+  answer:
+    boroct2020: '4001903'
+    geoid: '36081001903'
+    ctlabel: '19.03'
+    boroname: Queens
+    requests: 59
+  trap: 311 has no tract column; the tract comes from the request's point. Street flooding is 'Street
+    Flooding (SJ)' or 'Flooding on Street'. Without the hint, the tract can also be taken from the request's
+    tax lot; that reading is accepted and noted.
+  likely_wrong_answers:
+    counted only 'Street Flooding (SJ)': '4001903: 46'
+    counted only 'Flooding on Street': '4024300: 26'
+    grouped by incident_zip instead of tract: '10306: 118'
+  variant_of: q6
+  accepted_answers:
+    tract from the request's tax lot (bbl -> PLUTO):
+      sql: flood/reference/q6p_bbl.sql
+      answer:
+        boroct2020: '4001903'
+        geoid: '36081001903'
+        ctlabel: '19.03'
+        boroname: Queens
+        requests: 51
+  approved: true
+  reviewer_note: Approved by the reviewer on Dec 10, 2026, with the accepted answers listed.
+  sql_text: "-- Q6p (plain wording of Q6; tract by request location). Which census tract had the most\
+    \ 311 street flooding requests opened from January 1 to November 30, 2026, judged by\n-- the request's\
+    \ location, and how many?\n-- 311 has no tract column: the tract comes from the request point (request_tract\
+    \ bridge, or a\n-- point-in-polygon join). Street flooding has a descriptor in each 311 coding.\n\
+    SELECT t.boroct2020, t.geoid, t.ctlabel, t.boroname, count(DISTINCT r.unique_key) AS requests\nFROM\
+    \ requests_311 r\nJOIN request_tract rt ON rt.unique_key = r.unique_key\nJOIN census_tracts t ON t.boroct2020\
+    \ = rt.boroct2020\nWHERE r.descriptor IN ('Street Flooding (SJ)', 'Flooding on Street')\n  AND r.created_date\
+    \ >= DATE '2026-01-01' AND r.created_date < DATE '2026-12-01'\nGROUP BY ALL\nORDER BY requests DESC,\
+    \ t.boroct2020\nLIMIT 1\n"

@@ -96,7 +96,9 @@ Arms as in run 1: A no layers, B semantic layer, C spatial layer, D both. Qwen4 
 1. **No API key for now.** The comparison runs in the Claude Code harness for every model (requirement S8).
 2. **Third domain: restaurant inspections.**
 3. **Housing history: violations and complaints from 2020 on.**
-4. **Local model: Qwen4-35B-A3B,** if it can be made to run.
+4. **Local model: Qwen4-35B-A3B,** if it can be made to run, served by Ollama (chosen for its native Anthropic endpoint and for reuse beyond this project).
+5. **Plain wording:** Q1 and Q3 say "basement"; Q3 plain accepts the 25 ft centroid and the footprint-touching readings; Q6 plain accepts the tract by location and by tax lot, and notes which was used.
+6. **The proposal moves into the repository** as `docs/proposal.md`.
 
 ## Open decisions
 

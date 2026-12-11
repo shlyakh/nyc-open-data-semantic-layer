@@ -1,0 +1,6 @@
+{
+  "answer": null,
+  "cannot_answer": true,
+  "sql": "SELECT count(*) FROM fvi f JOIN census_tracts t ON f.geoid = t.geoid WHERE f.fshri = '5';",
+  "explanation": "The fvi table's fshri column (which I take to be the rainfall/stormwater high-rainfall index, since it is the only index populated for nearly all tracts and it runs on a 1-5 scale) has 442 tracts tied at the maximum score of 5. The database has no secondary ranking field for that index, so the data cannot identify exactly five highest-vulnerability tracts; any five would be arbitrary among the 442 ties. I did not substitute a tiebreak from the other indices."
+}

@@ -1,0 +1,6 @@
+{
+  "answer": 149604,
+  "cannot_answer": false,
+  "sql": "SELECT SUM(p.unitsres) FROM flood.main.pluto p WHERE p.pfirm15_flag = 1 AND p.bbl IN (SELECT bbl FROM flood.main.buildings WHERE subgrade = 'Y')",
+  "explanation": "The FEMA 2015 preliminary floodplain is pluto.pfirm15_flag = 1, and residential units are the lot-level pluto.unitsres. I took each lot once (no join to buildings, which would repeat lots with several buildings) and kept lots that have at least one building with subgrade = 'Y'. That gives 24,064 lots whose unitsres sum to 149,604; the same result comes from matching on pluto_bbl instead of bbl."
+}

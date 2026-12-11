@@ -1,0 +1,76 @@
+{
+  "run_id": "pilot-qwen4",
+  "note": "A handful of questions is an illustration, not evidence.",
+  "questions": {
+    "q1p": "How many homes are on properties in FEMA's 2015 preliminary flood zone that have a building with a basement?",
+    "q4p": "On July 6, 2026, how many FloodNet flood events began, and how many 311 complaints about street flooding were made?"
+  },
+  "models": [
+    "qwen4-64k"
+  ],
+  "arms": {
+    "D": {
+      "label": "both layers",
+      "sessions": 2,
+      "questions": 2,
+      "correct": 2,
+      "definition_dependent": {
+        "questions": 0,
+        "correct": 0
+      },
+      "sessions_correct": 2,
+      "wall_seconds": 223.9,
+      "cost_usd": 0.6,
+      "turns": 25
+    }
+  },
+  "by_question": [
+    {
+      "arm": "D",
+      "question": "q1p",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    },
+    {
+      "arm": "D",
+      "question": "q4p",
+      "outcome": "correct",
+      "agreement": "1/1",
+      "runs": [
+        "correct"
+      ],
+      "definition_dependent": false
+    }
+  ],
+  "sessions": [
+    {
+      "session": "D-q1p",
+      "arm": "D",
+      "question": "q1p",
+      "wall_seconds": 131.7,
+      "cost_usd": 0.3687615,
+      "turns": 12,
+      "model": "qwen4-64k",
+      "answer": 149604,
+      "outcome": "correct"
+    },
+    {
+      "session": "D-q4p",
+      "arm": "D",
+      "question": "q4p",
+      "wall_seconds": 92.2,
+      "cost_usd": 0.23219449999999997,
+      "turns": 13,
+      "model": "qwen4-64k",
+      "answer": {
+        "floodnet_events": 39,
+        "complaints_311": 233
+      },
+      "outcome": "correct"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "answer": {
+    "floodnet_events_started": 39,
+    "311_street_flooding_requests": 233
+  },
+  "cannot_answer": false,
+  "sql": "-- FloodNet: events whose start, converted to New York time, falls on 2026-07-06\nSELECT count(*) FROM floodnet_events\nWHERE cast(flood_start_time AT TIME ZONE 'America/New_York' AS date) = DATE '2026-07-06';\n-- 311: street flooding requests (both descriptors) created on 2026-07-06 (NY local, no zone)\nSELECT count(*) FROM requests_311\nWHERE descriptor IN ('Street Flooding (SJ)', 'Flooding on Street')\n  AND cast(created_date AS date) = DATE '2026-07-06';",
+  "explanation": "FloodNet flood_start_time values were converted to America/New_York and filtered to 2026-07-06, giving 39 distinct events (no duplicate sensor/start pairs). 311 street flooding requests were the Sewer descriptor \"Street Flooding (SJ)\" (194) plus the Sewer Maintenance descriptor \"Flooding on Street\" (39), per the model note that both codes describe the same problem; filtered on created_date (NY local) to 2026-07-06, giving 233 distinct requests."
+}

@@ -1,0 +1,82 @@
+{
+  "session": "canary-isolation",
+  "arm": "canary",
+  "question": "isolation",
+  "repeat": 1,
+  "started": "2026-12-11T02:18:12+00:00",
+  "wall_seconds": 10.0,
+  "exit_code": 0,
+  "answer_file": true,
+  "model": "claude-haiku-5-5",
+  "requested_model": "claude-haiku-5-5",
+  "num_turns": 8,
+  "duration_ms": 8810,
+  "total_cost_usd": 0.0022294700000000003,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 4891,
+    "cache_read_input_tokens": 22967,
+    "output_tokens": 2042,
+    "output_tokens_details": {
+      "thinking_tokens": 284
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4891,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 586,
+        "cache_read_input_tokens": 9370,
+        "cache_creation_input_tokens": 831,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 831
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 2042,
+      "cacheReadInputTokens": 22967,
+      "cacheCreationInputTokens": 4891,
+      "webSearchRequests": 0,
+      "costUSD": 0.0022294700000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 284,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 4891,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "tools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Read",
+    "Write"
+  ],
+  "mcp_servers": [],
+  "skills": [],
+  "claude_code_version": "2.1.341",
+  "is_error": false,
+  "result_subtype": "success",
+  "timed_out": false,
+  "local_runtime": null
+}

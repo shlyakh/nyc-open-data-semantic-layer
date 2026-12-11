@@ -167,3 +167,14 @@ claude-opus-5-5 through Claude Code 2.1.323, one fresh sandboxed session per arm
   Q3 and Q6 took 19 s each.
 - **What this does not show.** Six specific questions, one model, one run. Vaguer questions,
   weaker models or larger schemas are where the layers should matter more; that is untested.
+
+## Phase 2 pilot, Dec 10
+
+From `flood/agent_test/runs/pilot-haiku/`, `runs/pilot-qwen4/` and `runs/local-smoke-qwen4-64k/`. One run per session, so these are harness checks, not results.
+
+- **Data rebuilt from the portal.** The Dec 6 snapshot was on another machine. All six run 1 reference answers are unchanged on the Dec 10 data; 311 has 211,134 rows (405 more). Every bridge agrees row for row between DuckDB and GeoPandas. The portal reset one download mid-response; `snapshot.py` now retries that error.
+- **Plain-wording references** (approved Dec 10): q1p 149,604 (PLUTO `bsmtcode` reading, 127,947, also accepted); q3p 47 (footprint-touching reading, 48, also accepted; definition-dependent); q4p 39 and 233; q6p Queens tract 19.03 with 59 (tract by tax lot, same tract with 51, also accepted).
+- **Qwen4 runs locally inside Claude Code.** Ollama 0.40.21, model `qwen4` (4-bit, 35 GB on disk), 64K context: 26.3 GB in use, all on the GPU. Every 4-bit build of this model is 32 to 36 GB (56.8B parameters in total); the reported 22 GB was wrong. Smoke test: 10 of 10 well-formed tool calls. Ollama reuses about 18K tokens of Claude Code's prompt per request. The sandbox limits local sessions to localhost, and the canary's `curl` to the outside network failed.
+- **Pilot, Haiku 5.5, arms A and D, ten questions; Qwen4, arm D, q1p and q4p.** Flagged sessions cleared by the reviewer (`cleared.yaml`): Haiku A 8 of 9 plus the definition-dependent q3p; Haiku D 9 of 9 plus q3p; Qwen4 D 2 of 2. Haiku's one miss, A-q4, found both 311 codings and still counted only one (194 for 233). Haiku A answered q3p with the footprint reading (48) by running the spatial join itself.
+- **Time.** Haiku sessions took 18 to 40 s, except arm A on Q3 and q3p (139 s and 259 s, spatial joins at query time). Qwen4 sessions took 92 and 132 s.
+- **Isolation gap found and closed.** Six Haiku sessions wrote scripts to shared `/tmp`, and one installed DuckDB from PyPI into `/tmp`. No session read another's files (one filename, `/tmp/flood_answer_writer.py`, was written by two sessions, each before use). The sandbox now denies `/tmp` outside the session's own directories, and the audit flags it. Claude sessions keep network access for the API, so the audit remains the check on downloads.

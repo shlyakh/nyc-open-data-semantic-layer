@@ -1,0 +1,6 @@
+{
+  "answer": 149604,
+  "cannot_answer": false,
+  "sql": "SELECT SUM(p.unitsres) AS residential_units\nFROM pluto p\nWHERE p.pfirm15_flag = 1\n  AND EXISTS (\n    SELECT 1 FROM buildings b\n    WHERE b.pluto_bbl = p.bbl AND b.subgrade = 'Y'\n  );",
+  "explanation": "FEMA 2015 preliminary floodplain was taken as pluto.pfirm15_flag = 1 (the only floodplain field in the database), and subgrade space as buildings.subgrade = Y. Buildings were linked to tax lots via buildings.pluto_bbl = pluto.bbl, keeping tax lots with at least one such building; their pluto.unitsres values sum to 149,604 units across 24,064 lots (no null unitsres among them)."
+}

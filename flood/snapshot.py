@@ -123,7 +123,8 @@ def get(url: str, params: dict | None = None, timeout: int = 300, stream: bool =
                 r.raise_for_status()
                 return r
             err = f"HTTP {r.status_code}"
-        except (requests.ConnectionError, requests.Timeout) as e:
+        except (requests.ConnectionError, requests.Timeout,
+                requests.exceptions.ChunkedEncodingError) as e:  # reset mid-body, Dec 10
             err = type(e).__name__
         wait = min(2 ** attempt * 2, 60)
         print(f"  retry {attempt + 1} after {err}; waiting {wait}s", flush=True)

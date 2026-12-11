@@ -14,6 +14,8 @@ Each stage ends with a check. Do not start the next stage until it passes.
 6. Every number that reaches the page or the proposal comes from a committed script. If a check in this plan fails, record why in `docs/findings.md` and stop; do not adjust the check.
 7. Record what was measured in `docs/findings.md` under a dated heading, as in phase 1.
 
+Data flow, storage locations and what leaves the machine: [phase2-workflow.md](phase2-workflow.md).
+
 ## Layout
 
 ```
@@ -39,28 +41,37 @@ Write a second version of each flood question with the trap left unsaid.
 
 | Question | Run 1 wording names | Plain version drops |
 | --- | --- | --- |
-| Q1 | "basement or cellar" | the gloss on subgrade space |
-| Q3 | "centroid within 25 feet" | the distance and the point: "next to the deep-flooding zone" |
+| Q1 | "subgrade space (a basement or cellar)" | the dataset's term: plain version says "a building with a basement" |
+| Q3 | "centroid within 25 feet", "subgrade space" | the distance and the point: "next to the deep-flooding zone"; "basement" as in Q1 |
 | Q4 | "New York time" | the time zone |
 | Q6 | "judged by where each request is located" | the hint to join by location |
 
-- Q3 plain is definition-dependent: its reference uses the spatial layer's 25 ft rule, which arms without the layers cannot know. Tag it and score it separately (requirement S6).
+- Q3 plain is definition-dependent: its reference uses the spatial layer's 25 ft rule, which arms without the layers cannot know. Tag it and score it separately (requirement S6). The footprint-touching reading is also accepted (decided Dec 10).
+- Q6 plain: without the location hint, the tract can also come from the request's tax lot (311 `bbl` to PLUTO `bct2020`). Both readings are accepted, and the scorecard notes which one each answer used (decided Dec 10).
+- Q1 plain: "basement" can also be read from PLUTO's `bsmtcode`. That reading is accepted and noted (decided Dec 10).
+- Plain variants are `q1p`, `q3p`, `q4p`, `q6p` in `flood/questions.yaml`, with references in `flood/reference/` (alternatives in `*_footprint.sql`, `*_bbl.sql`, `*_pluto_basement.sql`).
 - Q2 and Q5 name no trap; keep them unchanged as controls.
 
 **Check:** the reviewer approves each plain question and its reference before any run.
 
+### Tonight's pilot (Dec 10, limited scope)
+
+Started early at the reviewer's request, once the data is rebuilt and the references are approved: Claude Haiku 5.5, arms A and D, the ten questions, one run each (20 sessions); then the Qwen4 smoke test, and arm D on two questions if it passes. The pilot's purpose is to find harness problems and measure session time; its scores are reported as a pilot only.
+
+The flood data is rebuilt from the portal on Dec 10 (the Dec 6 snapshot is on another machine). Reference answers are recomputed; any that moved since run 1 are listed in `docs/findings.md`, and their approval resets.
+
 ### M2. Smaller Claude models in the existing harness (2 h, mostly waiting)
 
-`flood/agent_test/run.py` already takes a model. Run the canary, then all four arms on the six original and four plain questions with Claude Haiku 5.5 and Claude Sonnet 5.5, and the plain questions with Opus 5.5. Three runs each.
+`flood/agent_test/run.py` already takes a model; `prepare.py --questions ... --arms ... --repeats 3` builds one directory per session and run, named like `A-q1p-r2`. Use one run ID per model (`run2-haiku`, `run2-sonnet`, `run2-opus`). Run the canary, then all four arms on the six original and four plain questions with Claude Haiku 5.5 and Claude Sonnet 5.5, and the plain questions with Opus 5.5. Three runs each.
 
 **Check:** canary passes for each model; audit flags nothing; `score.py` produces the scorecard.
 
 ### M3. Qwen4 locally (3 h, hard stop)
 
-1. **Can it run?** Install Ollama and pull Qwen4-35B-A3B at 4-bit. If Ollama does not carry it for Apple Silicon yet, try LM Studio or an MLX build. Record the runtime version, file hash and load time, and confirm memory stays under about 38 GB with a 32K context.
-2. **Can it call tools?** Outside the harness, ask it to call a tool that runs one SQL query, ten times. Pass is at least nine well-formed calls.
+1. **Can it run?** Ollama 0.40.21 (Homebrew, run as a service on 127.0.0.1:11434), model `qwen4` (the MLX build Ollama serves on Apple Silicon), wrapped as `qwen4-64k` with a 64K context (`flood/agent_test/Modelfile.qwen4-64k`). Chosen Dec 10 because Ollama serves the Anthropic Messages API natively, with no proxy, and stays useful for other work. Qwen4-35B-A3B has 56.8B parameters in total, so every 4-bit build is 32 to 36 GB (measured Dec 10 from the registry and Hugging Face file sizes), against a GPU memory limit of 37.4 GiB (40.2 GB). If the 64K context does not fit, try 32K, then raise the limit with `sudo sysctl iogpu.wired_limit_mb=44000` (the reviewer runs it; it resets on restart). A 3-bit build (about 31 GB) is the last resort, because it changes the model under test. Fallback runtime: `llama-server` with the Unsloth GGUF. Record the runtime version, file hash and load time, and confirm memory stays under about 38 GB with a 32K context.
+2. **Can it call tools?** Outside the harness, ask it to call a tool that runs one SQL query, ten times (`flood/agent_test/local_smoke.py`). Pass is at least nine well-formed calls.
 3. **Can it work in the harness?** Point the existing harness at the runtime's Anthropic-compatible endpoint and run arms A and D on the ten questions, one session at a time. Map every model name Claude Code may request, including its background model, to the local model.
-4. **Does anything leave the machine?** Watch the network during the first session. If any request goes out, stop and fix the mapping before continuing.
+4. **Does anything leave the machine?** The sandbox for local sessions allows network connections to localhost only, so a request bound elsewhere fails rather than leaks; the local canary checks this with `curl`. Also watch the network during the first session. If any request goes out, stop and fix the mapping before continuing.
 
 A local model inside a harness built for Claude is not on equal footing, and the page says so. If step 1 or 2 fails, repeat them with gpt-oss-20b. If step 3 is not working after three hours in total, stop: the Monday result is then the three Claude models, and Qwen4 is reported as attempted, with the reason.
 
@@ -77,6 +88,8 @@ Turn the "one concept, many encodings" table in the research notes into a commit
 - Add run 2 to the page: accuracy by model and arm, original against plain wording.
 - Add the encoding table.
 - Update the proposal: the 24 of 24 result and what it led to, the model range, the added domains, and the session's new central question.
+
+The proposal now lives in `docs/proposal.md` (moved from Google Docs on Dec 10).
 
 **Check:** every number on the page traces to a file in `eval/runs/` or `site/data/`.
 

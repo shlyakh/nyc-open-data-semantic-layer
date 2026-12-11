@@ -1,0 +1,202 @@
+{
+  "downloaded": "2026-12-10",
+  "portal": "https://data.cityofnewyork.us",
+  "datasets": {
+    "hpd_violations": {
+      "id": "wvxf-dwi5",
+      "kind": "sample",
+      "rows": 5000,
+      "columns": [
+        "boroid",
+        "boro",
+        "block",
+        "lot",
+        "communityboard",
+        "councildistrict",
+        "censustract",
+        "bin",
+        "bbl",
+        "nta"
+      ],
+      "columns_not_on_portal": []
+    },
+    "hpd_complaints": {
+      "id": "ygpa-z7cr",
+      "kind": "sample",
+      "rows": 5000,
+      "columns": [
+        "borough",
+        "block",
+        "lot",
+        "community_board",
+        "council_district",
+        "census_tract",
+        "bin",
+        "bbl",
+        "nta"
+      ],
+      "columns_not_on_portal": []
+    },
+    "hpd_litigations": {
+      "id": "59kj-x8nc",
+      "kind": "sample",
+      "rows": 5000,
+      "columns": [
+        "boroid",
+        "block",
+        "lot",
+        "community_district",
+        "council_district",
+        "census_tract",
+        "bin",
+        "bbl",
+        "nta"
+      ],
+      "columns_not_on_portal": []
+    },
+    "evictions": {
+      "id": "6z8x-wfk4",
+      "kind": "sample",
+      "rows": 5000,
+      "columns": [
+        "borough",
+        "community_board",
+        "council_district",
+        "census_tract",
+        "bin",
+        "bbl",
+        "nta"
+      ],
+      "columns_not_on_portal": []
+    },
+    "restaurant_inspections": {
+      "id": "43nn-pn8j",
+      "kind": "sample",
+      "rows": 5000,
+      "columns": [
+        "boro",
+        "community_board",
+        "council_district",
+        "census_tract",
+        "bin",
+        "bbl",
+        "nta"
+      ],
+      "columns_not_on_portal": []
+    },
+    "hyperlocal_temperature": {
+      "id": "qdq3-9eqn",
+      "kind": "sample",
+      "rows": 5000,
+      "columns": [
+        "sensor_id",
+        "borough",
+        "ntacode"
+      ],
+      "columns_not_on_portal": []
+    },
+    "hvi": {
+      "id": "4mhf-duep",
+      "kind": "sample",
+      "rows": 184,
+      "columns": [
+        "zcta20",
+        "hvi"
+      ],
+      "columns_not_on_portal": []
+    },
+    "dob_violations": {
+      "id": "3h2n-5cm9",
+      "kind": "sample",
+      "rows": 5000,
+      "columns": [
+        "boro",
+        "bin",
+        "block",
+        "lot"
+      ],
+      "columns_not_on_portal": []
+    },
+    "hpd_registrations": {
+      "id": "tesw-yqqr",
+      "kind": "sample",
+      "rows": 5000,
+      "columns": [
+        "boroid",
+        "boro",
+        "block",
+        "lot",
+        "bin",
+        "communityboard"
+      ],
+      "columns_not_on_portal": []
+    },
+    "ref_equiv2020": {
+      "id": "hm78-6dwm",
+      "kind": "reference",
+      "rows": 2327,
+      "columns": [
+        "geoid",
+        "countyfips",
+        "borocode",
+        "boroname",
+        "boroct2020",
+        "ct2020",
+        "ctlabel",
+        "ntacode",
+        "ntatype",
+        "ntaname",
+        "ntaabbrev",
+        "cdtacode",
+        "cdtatype",
+        "cdtaname"
+      ],
+      "columns_not_on_portal": []
+    },
+    "ref_nta2020": {
+      "id": "9nt8-h7nd",
+      "kind": "reference",
+      "rows": 262,
+      "columns": [
+        "borocode",
+        "boroname",
+        "nta2020",
+        "ntaname",
+        "ntaabbrev",
+        "ntatype",
+        "cdta2020",
+        "cdtaname"
+      ],
+      "columns_not_on_portal": []
+    },
+    "ref_equiv2010": {
+      "id": "8ius-dhrr",
+      "kind": "reference",
+      "rows": 2168,
+      "columns": [
+        "borough",
+        "_2010_nyc_borough_code",
+        "_2010_census_tract",
+        "neighborhood_tabulation_area_nta_code",
+        "neighborhood_tabulation_area_nta_name"
+      ],
+      "columns_not_on_portal": []
+    },
+    "ref_tract2010": {
+      "id": "bmjq-373p",
+      "kind": "reference",
+      "rows": 2165,
+      "columns": [
+        "borocode",
+        "boroname",
+        "ct2010",
+        "ctlabel",
+        "boroct2010",
+        "ntacode",
+        "ntaname",
+        "cdeligibil"
+      ],
+      "columns_not_on_portal": []
+    }
+  }
+}

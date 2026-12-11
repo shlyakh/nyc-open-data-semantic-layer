@@ -1,0 +1,9 @@
+{
+  "answer": {
+    "floodnet_events_started": 39,
+    "street_flooding_311_complaints": 233
+  },
+  "cannot_answer": false,
+  "sql": "SELECT\n  (SELECT count(*) FROM floodnet_events\n     WHERE CAST(timezone('America/New_York', flood_start_time) AS DATE) = DATE '2026-07-06') AS floodnet_events_started,\n  (SELECT count(*) FROM requests_311\n     WHERE CAST(created_date AS DATE) = DATE '2026-07-06'\n       AND ((complaint_type = 'Sewer' AND descriptor = 'Street Flooding (SJ)')\n         OR (complaint_type = 'Sewer Maintenance' AND descriptor = 'Flooding on Street'))) AS street_flooding_311",
+  "explanation": "FloodNet flood_start_time is a UTC-aware timestamp, so it was converted to America/New_York before taking the calendar date; 39 events started on 2026-07-06 local time. 311 created_date is already New York local time; street flooding was counted as the two descriptors that cover it under the two complaint coding schemes (Sewer / Street Flooding (SJ) and Sewer Maintenance / Flooding on Street), giving 194 + 39 = 233. Other flood-related descriptors such as Catch Basin Clogged/Flooding and Sewer Backup were excluded as not street flooding."
+}

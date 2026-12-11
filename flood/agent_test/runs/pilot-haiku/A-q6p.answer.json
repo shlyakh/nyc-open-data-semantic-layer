@@ -1,0 +1,9 @@
+{
+  "answer": {
+    "census_tract": "36081001903",
+    "complaints": 59
+  },
+  "cannot_answer": false,
+  "sql": "WITH s AS (\n  SELECT unique_key, latitude, longitude FROM requests_311\n  WHERE descriptor IN ('Street Flooding (SJ)', 'Flooding on Street')\n    AND created_date >= '2026-01-01' AND created_date < '2026-12-01'\n), j AS (\n  SELECT s.unique_key, t.geoid\n  FROM s JOIN census_tracts t ON ST_Within(ST_Point(s.longitude, s.latitude), t.geom)\n)\nSELECT geoid, COUNT(*) AS n FROM j GROUP BY geoid ORDER BY n DESC LIMIT 1",
+  "explanation": "Counted 311 requests with descriptor 'Street Flooding (SJ)' or 'Flooding on Street' created from 2026-01-01 through 2026-11-30. Assigned each request to a census tract by point-in-polygon join of its latitude/longitude against census_tracts geometry (requests have no tract column), then took the tract with the most complaints: GEOID 36081001903 (label 19.03) with 59. Catch-basin and highway flooding categories were excluded as not street flooding."
+}

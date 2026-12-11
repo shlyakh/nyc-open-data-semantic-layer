@@ -1,0 +1,6 @@
+{
+  "answer": 47,
+  "cannot_answer": false,
+  "sql": "SELECT count(DISTINCT b.bin) FROM buildings b JOIN building_stormwater s ON s.bin = b.bin WHERE b.borocd = 408 AND b.subgrade = 'Y' AND s.scenario = 'moderate_current' AND s.flooding_category = 2",
+  "explanation": "Queens Community District 8 is borocd 408. The building_stormwater bridge table marks buildings whose centroid is within 25 ft of a stormwater zone, the project's definition of 'next to'; I filtered to subgrade = 'Y', scenario moderate_current, and flooding_category 2 (deep and contiguous flooding, 1 ft and over), and counted distinct BINs. The footprint_stormwater bridge (footprint touches the zone) gives 48 by the same filters, so the answer depends on the adjacency definition; I used the primary 25 ft centroid rule."
+}

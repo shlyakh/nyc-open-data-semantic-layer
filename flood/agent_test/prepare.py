@@ -45,8 +45,11 @@ ARMS = {
 }
 
 
-def check_approved() -> list[dict]:
+def check_approved(only: list[str] | None = None) -> list[dict]:
     refs = yaml.safe_load((ROOT / "flood/reference/references.yaml").read_text())["questions"]
+    refs = [r for r in refs if not only or r["id"] in only]
+    if only and set(only) - {r["id"] for r in refs}:
+        raise SystemExit(f"no reference for: {sorted(set(only) - {r['id'] for r in refs})}")
     pending = [r["id"] for r in refs if not r.get("approved")]
     if pending:
         raise SystemExit(f"not approved in references.yaml: {pending}. No arm runs before "
@@ -95,10 +98,15 @@ def main() -> None:
     ap.add_argument("--canary-only", action="store_true",
                     help="build databases and environment only, for run.py --canary; "
                          "creates no question sessions")
+    ap.add_argument("--questions", nargs="*", help="question ids (default: every question)")
+    ap.add_argument("--arms", nargs="*", default=list(ARMS), choices=list(ARMS))
+    ap.add_argument("--repeats", type=int, default=1,
+                    help="sessions per arm and question; names gain -r1, -r2, ... when > 1")
     args = ap.parse_args()
-    refs = [] if args.canary_only else check_approved()
+    refs = [] if args.canary_only else check_approved(args.questions)
     questions = {q["id"]: q["text"] for q in
-                 yaml.safe_load((ROOT / "flood/questions.yaml").read_text())["questions"]}
+                 yaml.safe_load((ROOT / "flood/questions.yaml").read_text())["questions"]
+                 if not args.questions or q["id"] in args.questions}
     missing = {r["id"] for r in refs} - set(questions)
     if missing:
         raise SystemExit(f"questions without text: {missing}")
@@ -111,17 +119,21 @@ def main() -> None:
     env = build_env(run)
 
     sessions = []
-    for arm, cfg in ([] if args.canary_only else ARMS.items()):
+    arms = [] if args.canary_only else [(a, ARMS[a]) for a in args.arms]
+    for arm, cfg in arms:
         db = run / ("dbs/spatial" if cfg["spatial"] else "dbs/core") / "flood.duckdb"
         for qid in sorted(questions):
-            d = run / "sessions" / f"{arm}-{qid}"
-            (d / "answers").mkdir(parents=True)
-            os.link(db, d / "flood.duckdb")
-            (d / "question.md").write_text(questions[qid].strip() + "\n")
-            if cfg["model"]:
-                (d / "model.ossie.yaml").write_text(arm_model(cfg["model"]))
-            sessions.append({"arm": arm, "question": qid, "dir": str(d),
-                             "spatial_layer": cfg["spatial"], "model_file": cfg["model"]})
+            for rep in range(1, args.repeats + 1):
+                name = f"{arm}-{qid}" + (f"-r{rep}" if args.repeats > 1 else "")
+                d = run / "sessions" / name
+                (d / "answers").mkdir(parents=True)
+                os.link(db, d / "flood.duckdb")
+                (d / "question.md").write_text(questions[qid].strip() + "\n")
+                if cfg["model"]:
+                    (d / "model.ossie.yaml").write_text(arm_model(cfg["model"]))
+                sessions.append({"name": name, "arm": arm, "question": qid, "repeat": rep,
+                                 "dir": str(d), "spatial_layer": cfg["spatial"],
+                                 "model_file": cfg["model"]})
     plan = {"run_id": args.run_id, "created": dt.datetime.now(dt.timezone.utc).isoformat(
                 timespec="seconds"),
             "env": str(env), "sessions": sessions,

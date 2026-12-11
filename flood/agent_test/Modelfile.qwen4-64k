@@ -1,0 +1,5 @@
+# Qwen4-35B-A3B (56.8B parameters in total), Ollama's default 4-bit build (NVFP4, 35 GB, MLX runner on
+# Apple Silicon), with a 64K context. Every 4-bit build is 32 to 36 GB; the GPU limit on this Mac
+# is 37.4 GiB (40.2 GB) unless raised with sysctl iogpu.wired_limit_mb.
+FROM qwen4
+PARAMETER num_ctx 65536

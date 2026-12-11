@@ -1,0 +1,6 @@
+{
+  "answer": null,
+  "cannot_answer": true,
+  "sql": "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema='main' AND (table_name ILIKE '%fvi%' OR column_name ILIKE '%rain%' OR column_name ILIKE '%vulnerab%');",
+  "explanation": "The Flood Vulnerability Index table (fvi) has only storm surge (ss_cur, ss_50s, ss_80s) and tidal (tid_20s, tid_50s, tid_80s) indices, plus fshri, a social vulnerability quintile that is not flood-specific; the model documentation also states there is no rainfall or stormwater index. The only rainfall field, stormwater_zones.rainfall_in_per_hr, is a scenario attribute of flood-map zones (two values, 2.13 and 3.66 in/hr) rather than a per-tract vulnerability measure, so no rainfall vulnerability index can be ranked by census tract from this database."
+}

@@ -1,0 +1,6 @@
+{
+  "answer": 9,
+  "cannot_answer": false,
+  "sql": "SELECT COUNT(DISTINCT f.geoid) AS tracts\nFROM fvi f\nJOIN census_tracts c ON c.geoid = f.geoid\nJOIN floodnet_sensors s ON s.census_tract = c.boroct2020\nJOIN (SELECT sensor_id, MAX(max_depth_inches) AS peak FROM floodnet_events GROUP BY sensor_id) e ON e.sensor_id = s.sensor_id\nWHERE f.fshri = '5' AND e.peak >= 12;",
+  "explanation": "Took each sensor's peak max_depth_inches from floodnet_events and linked sensors to census tracts via floodnet_sensors.census_tract = census_tracts.boroct2020, then to FVI via geoid. Counted distinct tracts with fshri = '5' containing at least one sensor whose peak depth is 12 inches or more. 72 sensors reached 12 inches overall, and they fall in 9 distinct FSHRI 5 tracts."
+}
